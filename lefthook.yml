@@ -1,0 +1,10 @@
+pre-commit:
+  jobs:
+    - group:
+        piped: true
+        jobs:
+          - name: fmt
+            run: pnpm run --silent fmt --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+          - name: verify
+            run: pnpm run --silent verify
