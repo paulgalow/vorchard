@@ -14,7 +14,7 @@
       onclick={() => navigator.clipboard.writeText(authName)}
       type="button"
       title="Copy identifier to clipboard"
-      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"
+      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:rounded-xs"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
         class="h-6 w-6 mb-1 text-orange-700 hover:text-orange-700 hover:scale-105 active:text-orange-300 active:scale-125 transition"
@@ -45,7 +45,7 @@
       onclick={() => navigator.clipboard.writeText(password)}
       type="button"
       title="Copy pre-shared key to clipboard"
-      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"
+      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:rounded-xs"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
         class="h-6 w-6 mb-1 text-orange-700 hover:text-orange-700 hover:scale-105 active:text-orange-300 active:scale-125 transition"

@@ -15,7 +15,7 @@
     name="auth-method"
     id="auth-method"
     bind:value={selectedAuthMethod}
-    class="mt-1 focus:ring-orange-500 focus:border-orange-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+    class="mt-1 focus:ring-orange-500 focus:border-orange-500 block w-full shadow-xs sm:text-sm border-gray-300 rounded-md"
   >
     {#each AUTH_METHODS as method (method.id)}
       <option value={method.id} disabled={method.status !== "supported"}
