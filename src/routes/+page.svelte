@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import AuthMethodOption from "#lib/AuthMethodOption.svelte";
   import CaCommonName from "#lib/CaCommonNameInput.svelte";
   import CertBundlePassword from "#lib/CertBundlePasswordInput.svelte";
@@ -41,15 +41,25 @@
   let certBundle: FormDataEntryValue | null = $state(null);
   let caCert: FormDataEntryValue | null = $state(null);
 
-  // Initialize form state from query params if present
-  const appParams = page.url.searchParams;
-  let selectedVpnProtocol = $state(appParams.get("proto") ?? "ikev2");
-  let selectedAuthMethod = $state(appParams.get("auth") ?? "eap-mschapv2");
-  let connectionName = $state(appParams.get("name") ?? "");
-  let server = $state(appParams.get("server") ?? "");
-  let caCommonName = $state(appParams.get("cacommonname") ?? "");
-  let author = $state(appParams.get("author") ?? "");
-  let idPrefix = $state(appParams.get("prefix") ?? "");
+  let selectedVpnProtocol = $state("ikev2");
+  let selectedAuthMethod = $state("eap-mschapv2");
+  let connectionName = $state("");
+  let server = $state("");
+  let caCommonName = $state("");
+  let author = $state("");
+  let idPrefix = $state("");
+
+  onMount(() => {
+    const appParams = page.url.searchParams;
+
+    selectedVpnProtocol = appParams.get("proto") ?? selectedVpnProtocol;
+    selectedAuthMethod = appParams.get("auth") ?? selectedAuthMethod;
+    connectionName = appParams.get("name") ?? connectionName;
+    server = appParams.get("server") ?? server;
+    caCommonName = appParams.get("cacommonname") ?? caCommonName;
+    author = appParams.get("author") ?? author;
+    idPrefix = appParams.get("prefix") ?? idPrefix;
+  });
 
   async function resetForm() {
     formEl?.reset();
