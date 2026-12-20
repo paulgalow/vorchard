@@ -41,6 +41,7 @@
     ".agent/**",
     ".agents/**",
     ".claude/**",
+    ".pnpm-store/**",
     ".codex/**",
     ".continue/**",
     ".cursor/**",

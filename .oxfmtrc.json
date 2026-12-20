@@ -7,6 +7,7 @@
   "ignorePatterns": [
     "**/.agents/**",
     "**/.claude/**",
+    "**/.pnpm-store/**",
     ".svelte-kit/**",
     ".vercel/**",
     "build/**",
