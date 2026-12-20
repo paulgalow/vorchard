@@ -69,6 +69,8 @@
     caCommonName = appParams.get("cacommonname") ?? caCommonName;
     profileAuthor = appParams.get("author") ?? profileAuthor;
     profileIdPrefix = appParams.get("prefix") ?? profileIdPrefix;
+
+    document.documentElement.dataset.hydrated = "";
   });
 
   function findOptionId<Id extends string>(

@@ -4,13 +4,14 @@ import {
   expectFormEmpty,
   expectMutualRsaFieldsEmpty,
   fillCommonFields,
+  gotoHydrated,
   uploadCertificates
 } from "./helpers";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
 test("share link round-trips the non-secret fields", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByLabel("Authentication method").selectOption("mutual-rsa");
   await fillCommonFields(page);
   await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
@@ -32,7 +33,7 @@ test("share link round-trips the non-secret fields", async ({ page }) => {
   expect(link).not.toContain("fixture-password");
   expect(link).not.toContain("jane.doe");
 
-  await page.goto(link);
+  await gotoHydrated(page, link);
 
   await expect(page.getByLabel("Authentication method")).toHaveValue("mutual-rsa");
   await expect(page.getByLabel("Connection name")).toHaveValue("Example Company VPN");
@@ -47,7 +48,7 @@ test("share link round-trips the non-secret fields", async ({ page }) => {
 });
 
 test("share link of an EAP-MSCHAPv2 form contains no generated credentials", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await fillCommonFields(page);
   const { profile } = await downloadProfile(page);
   const password = profile.match(/<key>AuthPassword<\/key>\s*<string>([^<]+)<\/string>/)![1];
@@ -59,7 +60,7 @@ test("share link of an EAP-MSCHAPv2 form contains no generated credentials", asy
 });
 
 test("reset clears every field and the generated credentials", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await fillCommonFields(page);
   await downloadProfile(page);
   await expect(page.getByText("auto-generated credentials")).toBeVisible();
@@ -71,7 +72,7 @@ test("reset clears every field and the generated credentials", async ({ page }) 
 });
 
 test("reset clears every Mutual RSA field and both uploaded files", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByLabel("Authentication method").selectOption("mutual-rsa");
   await fillCommonFields(page);
   await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
@@ -87,7 +88,8 @@ test("reset clears every Mutual RSA field and both uploaded files", async ({ pag
 });
 
 test("reset also clears fields pre-filled from a share link", async ({ page }) => {
-  await page.goto(
+  await gotoHydrated(
+    page,
     "/?auth=mutual-rsa&name=Example%20Company%20VPN&server=vpn.example.com&cacommonname=ca.example.com&author=Example%20Company&prefix=example.com.config.vpn.ipsec"
   );
   await expect(page.getByLabel("Server host")).toHaveValue("vpn.example.com");
@@ -98,7 +100,7 @@ test("reset also clears fields pre-filled from a share link", async ({ page }) =
 });
 
 test("generated credentials are labelled EAP identity and EAP password", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await fillCommonFields(page);
   await downloadProfile(page);
 

@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers";
 
 interface VercelConfig {
   headers: { source: string; headers: { key: string; value: string }[] }[];
@@ -17,7 +18,7 @@ test("loads without CSP or Trusted Types violations", async ({ page }) => {
     });
   });
 
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByLabel("Authentication method").selectOption("mutual-rsa");
   await expect(page.getByLabel("Certificate bundle password")).toBeVisible();
 
@@ -48,7 +49,7 @@ test("sends the security headers on every response", async () => {
 });
 
 test("replaces the referrer meta tag with a header", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
 
   await expect(page.locator('meta[name="referrer"]')).toHaveCount(0);
 });

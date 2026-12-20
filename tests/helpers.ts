@@ -64,3 +64,8 @@ export async function expectMutualRsaFieldsEmpty(page: Page) {
   await expect(page.getByLabel("Certificate authority root certificate")).toHaveValue("");
   await expect(page.getByText("File received")).toBeHidden();
 }
+
+export async function gotoHydrated(page: Page, url: string) {
+  await page.goto(url);
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}

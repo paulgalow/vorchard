@@ -2,12 +2,18 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { downloadProfile, fillCommonFields, maskUuids, uploadCertificates } from "./helpers";
+import {
+  downloadProfile,
+  fillCommonFields,
+  gotoHydrated,
+  maskUuids,
+  uploadCertificates
+} from "./helpers";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 
 test("generates an EAP-MSCHAPv2 configuration profile", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await fillCommonFields(page);
 
   const { download, profile } = await downloadProfile(page);
@@ -28,7 +34,7 @@ test("generates an EAP-MSCHAPv2 configuration profile", async ({ page }) => {
 });
 
 test("generates a Mutual RSA configuration profile", async ({ page }) => {
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByLabel("Authentication method").selectOption("mutual-rsa");
   await fillCommonFields(page);
   await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
