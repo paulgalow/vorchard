@@ -4,13 +4,13 @@ import { createEapIdentity, createEapPassword } from "./strings";
 describe("EAP password", () => {
   it("is 50 characters of letters, digits and underscores", () => {
     for (let i = 0; i < 200; i++) {
-      expect(createEapPassword({})).toMatch(/^[A-Za-z0-9_]{50}$/);
+      expect(createEapPassword()).toMatch(/^[A-Za-z0-9_]{50}$/);
     }
   });
 
   it("contains an underscore, two digits, two lowercase and one uppercase letter", () => {
     for (let i = 0; i < 200; i++) {
-      const password = createEapPassword({});
+      const password = createEapPassword();
       expect(password).toMatch(/_/);
       expect(password.match(/[0-9]/g)?.length).toBeGreaterThanOrEqual(2);
       expect(password.match(/[a-z]/g)?.length).toBeGreaterThanOrEqual(2);
@@ -19,7 +19,7 @@ describe("EAP password", () => {
   });
 
   it("differs between calls", () => {
-    expect(createEapPassword({})).not.toBe(createEapPassword({}));
+    expect(createEapPassword()).not.toBe(createEapPassword());
   });
 });
 

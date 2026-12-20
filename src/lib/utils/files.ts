@@ -16,17 +16,10 @@ function downloadFile(data: string, name: string) {
   URL.revokeObjectURL(href);
 }
 
-async function readFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
+async function readFileAsBase64(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
 
-    // SAFETY: readAsBinaryString always produces a string result.
-    reader.onload = () => resolve(<string>reader.result);
-    reader.onerror = () => reject(new Error("Error reading file"));
-
-    // oxlint-disable-next-line typescript/no-deprecated -- btoa callers need a binary string
-    reader.readAsBinaryString(file);
-  });
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
 }
 
-export { downloadFile, readFile };
+export { downloadFile, readFileAsBase64 };

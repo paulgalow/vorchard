@@ -19,7 +19,7 @@
   import type { AuthMethod, VpnProtocol } from "#lib/types.ts";
   import UploadFile from "#lib/UploadFileInput.svelte";
   import Username from "#lib/UsernameInput.svelte";
-  import { downloadFile, readFile } from "#lib/utils/files.ts";
+  import { downloadFile, readFileAsBase64 } from "#lib/utils/files.ts";
   import { createEapIdentity, createEapPassword } from "#lib/utils/strings.ts";
   import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
 
@@ -121,7 +121,7 @@
     const [username, server, connectionName, author, idPrefix] = fields;
 
     eapIdentity = createEapIdentity(username);
-    eapPassword = createEapPassword({});
+    eapPassword = createEapPassword();
 
     const configProfile = renderTemplateEap(
       username,
@@ -148,10 +148,8 @@
     caCert = caCert ?? formData.get("cacert");
 
     if (certBundle instanceof File && caCert instanceof File) {
-      const certBundleData = await readFile(certBundle);
-      const caCertData = await readFile(caCert);
-      const certBundleB64 = window.btoa(certBundleData);
-      const caCertB64 = window.btoa(caCertData);
+      const certBundleB64 = await readFileAsBase64(certBundle);
+      const caCertB64 = await readFileAsBase64(caCert);
 
       const configProfile = renderTemplateMutualRsa(
         username,

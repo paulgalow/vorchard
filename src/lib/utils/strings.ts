@@ -1,11 +1,3 @@
-interface EapPasswordOptions {
-  length?: number;
-  withUppercase?: boolean;
-  withLowercase?: boolean;
-  withDigit?: boolean;
-  withUnderscore?: boolean;
-}
-
 function createUuid() {
   return crypto.randomUUID();
 }
@@ -19,39 +11,26 @@ function createRandomIndex(max = 24) {
   }
 }
 
-function createEapIdentity(username: string, length = 25) {
-  return `${username}.${createEapPassword({
-    length,
-    withUnderscore: false
-  })}`;
+const CHARACTER_CLASSES = [
+  { characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", regex: /[A-Z]/, minCount: 1 },
+  { characters: "abcdefghijklmnopqrstuvwxyz", regex: /[a-z]/, minCount: 2 },
+  { characters: "0123456789", regex: /[0-9]/, minCount: 2 }
+];
+
+const UNDERSCORE_CLASS = { characters: "_", regex: /_/, minCount: 1 };
+
+function createEapIdentity(username: string) {
+  return `${username}.${createRandomString(25, false)}`;
 }
 
-function createEapPassword({
-  length = 50,
-  withUppercase = true,
-  withLowercase = true,
-  withDigit = true,
-  withUnderscore = true
-}: EapPasswordOptions) {
+function createEapPassword() {
+  return createRandomString(50, true);
+}
+
+function createRandomString(length: number, withUnderscore: boolean) {
   // A class is satisfied when it occurs more than `minCount` times
   // See: https://wiki.pbi.online/passwortrichtlinie/
-  const classes = [
-    {
-      enabled: withUppercase,
-      characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-      regex: /[A-Z]/,
-      minCount: 1
-    },
-    {
-      enabled: withLowercase,
-      characters: "abcdefghijklmnopqrstuvwxyz",
-      regex: /[a-z]/,
-      minCount: 2
-    },
-    { enabled: withDigit, characters: "0123456789", regex: /[0-9]/, minCount: 2 },
-    { enabled: withUnderscore, characters: "_", regex: /_/, minCount: 1 }
-  ].filter((characterClass) => characterClass.enabled);
-
+  const classes = withUnderscore ? [...CHARACTER_CLASSES, UNDERSCORE_CLASS] : CHARACTER_CLASSES;
   const characters = classes.map((characterClass) => characterClass.characters).join("");
 
   for (;;) {
