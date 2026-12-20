@@ -31,31 +31,31 @@
     highlight = false;
 
     if (!e.dataTransfer) return;
-    handleFiles(e.dataTransfer.files);
+    chooseFile(e.dataTransfer.files);
   }
 
   function handleChange(e: Event & { currentTarget: HTMLInputElement }) {
     const input = e.currentTarget;
+    const accepted = input.files !== null && chooseFile(input.files);
 
-    if (!input.files) return;
-    handleFiles(input.files);
-
-    if (file !== input.files[0]) input.value = "";
+    if (!accepted) input.value = "";
   }
 
-  function handleFiles(files: FileList) {
+  function chooseFile(files: FileList) {
     const chosen = files[0];
 
-    if (!chosen) return;
+    if (!chosen) return false;
 
     if (mimeType !== chosen.type) {
       // TODO: Replace alert with toast
       alert("Wrong file type. Please try again");
 
-      return;
+      return false;
     }
 
     file = chosen;
+
+    return true;
   }
 
   function handleDragEnter(e: DragEvent) {
@@ -114,15 +114,16 @@
             accept={mimeType}
             class="sr-only"
             required={!file}
+            aria-describedby="{name}-chosen {name}-description"
             onchange={handleChange}
           />
         </label>
         <p class="pl-1">or drag and drop</p>
       </div>
       {#if file}
-        <p class="text-sm font-medium text-gray-900">{file.name}</p>
+        <p id="{name}-chosen" class="text-sm font-medium text-gray-900">{file.name}</p>
       {/if}
-      <p class="text-xs text-gray-500">{description}</p>
+      <p id="{name}-description" class="text-xs text-gray-500">{description}</p>
     </div>
   </div>
 </div>

@@ -8,11 +8,13 @@ import {
   certificateBundle,
   downloadProfile,
   dropFile,
-  fillMutualRsaFields,
-  fixtureFirstLineBase64,
+  embeddedData,
   fillCommonFields,
+  fillMutualRsaFields,
+  fixtureBase64,
   gotoHydrated,
   maskUuids,
+  textFile,
   uploadCertificates
 } from "./helpers";
 
@@ -65,8 +67,8 @@ test("a re-picked Certificate bundle replaces the first one in the next download
   await page.getByLabel("User certificate").setInputFiles(certificateBundle("bundle-b"));
   const { profile } = await downloadProfile(page);
 
-  expect(profile).toContain(base64("bundle-b"));
-  expect(profile).not.toContain(await fixtureFirstLineBase64("user.p12"));
+  expect(embeddedData(profile)).toContain(base64("bundle-b"));
+  expect(embeddedData(profile)).not.toContain(await fixtureBase64("user.p12"));
 });
 
 test("a re-picked CA certificate replaces the first one in the next download", async ({ page }) => {
@@ -80,8 +82,8 @@ test("a re-picked CA certificate replaces the first one in the next download", a
     .setInputFiles(caCertificate("ca-b"));
   const { profile } = await downloadProfile(page);
 
-  expect(profile).toContain(base64("ca-b"));
-  expect(profile).not.toContain(await fixtureFirstLineBase64("ca.crt"));
+  expect(embeddedData(profile)).toContain(base64("ca-b"));
+  expect(embeddedData(profile)).not.toContain(await fixtureBase64("ca.crt"));
 });
 
 test("a file picked after a dropped one replaces it", async ({ page }) => {
@@ -92,8 +94,8 @@ test("a file picked after a dropped one replaces it", async ({ page }) => {
 
   const { profile } = await downloadProfile(page);
 
-  expect(profile).toContain(await fixtureFirstLineBase64("user.p12"));
-  expect(profile).not.toContain(base64("bundle-dropped"));
+  expect(embeddedData(profile)).toContain(await fixtureBase64("user.p12"));
+  expect(embeddedData(profile)).not.toContain(base64("bundle-dropped"));
 });
 
 test("a profile can be downloaded with both files only dropped", async ({ page }) => {
@@ -104,8 +106,8 @@ test("a profile can be downloaded with both files only dropped", async ({ page }
 
   const { profile } = await downloadProfile(page);
 
-  expect(profile).toContain(base64("bundle-dropped"));
-  expect(profile).toContain(base64("ca-dropped"));
+  expect(embeddedData(profile)).toContain(base64("bundle-dropped"));
+  expect(embeddedData(profile)).toContain(base64("ca-dropped"));
 });
 
 test("the picker stays available and shows the chosen file's name", async ({ page }) => {
@@ -113,12 +115,45 @@ test("the picker stays available and shows the chosen file's name", async ({ pag
   await fillMutualRsaFields(page);
   await uploadCertificates(page);
 
-  await expect(page.getByText("user.p12")).toBeVisible();
-  await expect(page.getByText("ca.crt")).toBeVisible();
-  await expect(page.getByText("Upload a file")).toHaveCount(2);
+  await expect(page.getByLabel("User certificate")).toHaveAccessibleDescription(/user\.p12/);
+  await expect(
+    page.getByLabel("Certificate authority root certificate")
+  ).toHaveAccessibleDescription(/ca\.crt/);
 
   await page.getByLabel("User certificate").setInputFiles(certificateBundle("bundle-b"));
 
   await expect(page.getByText("bundle-b.p12")).toBeVisible();
   await expect(page.getByText("user.p12")).toBeHidden();
+});
+
+test("a picked file of the wrong type leaves the chosen file in place", async ({ page }) => {
+  await gotoHydrated(page, "/");
+  await fillMutualRsaFields(page);
+  await uploadCertificates(page);
+
+  await page.getByLabel("User certificate").setInputFiles(textFile("not-a-bundle"));
+
+  await expect(page.getByText("user.p12")).toBeVisible();
+  const { profile } = await downloadProfile(page);
+  expect(embeddedData(profile)).toContain(await fixtureBase64("user.p12"));
+});
+
+test("a dropped file of the wrong type leaves the chosen file in place", async ({ page }) => {
+  await gotoHydrated(page, "/");
+  await fillMutualRsaFields(page);
+  await uploadCertificates(page);
+
+  await dropFile(page, "Certificate authority root certificate", textFile("not-a-ca"));
+
+  await expect(page.getByText("ca.crt")).toBeVisible();
+  const { profile } = await downloadProfile(page);
+  expect(embeddedData(profile)).toContain(await fixtureBase64("ca.crt"));
+});
+
+test("a picked file of the wrong type does not satisfy the required check", async ({ page }) => {
+  await gotoHydrated(page, "/");
+  await fillMutualRsaFields(page);
+  await page.getByLabel("User certificate").setInputFiles(textFile("not-a-bundle"));
+
+  await expect(page.getByLabel("User certificate")).toHaveValue("");
 });

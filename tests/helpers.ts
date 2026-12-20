@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Download, type Page } from "@playwright/test";
 
+type FilePayload = { name: string; mimeType: string; buffer: Buffer };
+
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 
 const UUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
@@ -57,31 +59,35 @@ export async function fillMutualRsaFields(page: Page) {
   await page.getByLabel("Certificate bundle password").fill("fixture-password");
 }
 
+function filePayload(name: string, mimeType: string, content: string): FilePayload {
+  return { name, mimeType, buffer: Buffer.from(content) };
+}
+
 export function certificateBundle(content: string) {
-  return { name: `${content}.p12`, mimeType: "application/x-pkcs12", buffer: Buffer.from(content) };
+  return filePayload(`${content}.p12`, "application/x-pkcs12", content);
 }
 
 export function caCertificate(content: string) {
-  return {
-    name: `${content}.crt`,
-    mimeType: "application/x-x509-ca-cert",
-    buffer: Buffer.from(content)
-  };
+  return filePayload(`${content}.crt`, "application/x-x509-ca-cert", content);
+}
+
+export function textFile(content: string) {
+  return filePayload(`${content}.txt`, "text/plain", content);
 }
 
 export function base64(content: string) {
   return Buffer.from(content).toString("base64");
 }
 
-export async function fixtureFirstLineBase64(name: string) {
-  return (await readFile(join(fixtures, name))).toString("base64").slice(0, 70);
+export async function fixtureBase64(name: string) {
+  return (await readFile(join(fixtures, name))).toString("base64");
 }
 
-export async function dropFile(
-  page: Page,
-  label: string,
-  file: { name: string; mimeType: string; buffer: Buffer }
-) {
+export function embeddedData(profile: string) {
+  return profile.replaceAll(/\s/g, "");
+}
+
+export async function dropFile(page: Page, label: string, file: FilePayload) {
   const dataTransfer = await page.evaluateHandle(
     ({ name, mimeType, content }) => {
       const transfer = new DataTransfer();
@@ -107,8 +113,12 @@ export async function expectMutualRsaFieldsEmpty(page: Page) {
   await expect(page.getByLabel("Certificate bundle password")).toHaveValue("");
   await expect(page.getByLabel("User certificate")).toHaveValue("");
   await expect(page.getByLabel("Certificate authority root certificate")).toHaveValue("");
-  await expect(page.getByText("user.p12")).toBeHidden();
-  await expect(page.getByText("ca.crt")).toBeHidden();
+  await expect(page.getByLabel("User certificate")).toHaveAccessibleDescription(
+    "PKCS #12 certificate bundle (.p12)"
+  );
+  await expect(
+    page.getByLabel("Certificate authority root certificate")
+  ).toHaveAccessibleDescription("Certificate file (.crt)");
 }
 
 export async function gotoHydrated(page: Page, url: string) {

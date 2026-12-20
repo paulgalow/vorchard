@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
+  caCertificate,
+  certificateBundle,
   downloadProfile,
+  dropFile,
   expectFormEmpty,
   expectMutualRsaFieldsEmpty,
   fillCommonFields,
+  fillMutualRsaFields,
   gotoHydrated,
   uploadCertificates
 } from "./helpers";
@@ -83,6 +87,18 @@ test("reset clears every Mutual RSA field and both uploaded files", async ({ pag
   await page.getByRole("button", { name: "Delete entries and start from scratch" }).click();
 
   await expectFormEmpty(page);
+  await page.getByLabel("Authentication method").selectOption("mutual-rsa");
+  await expectMutualRsaFieldsEmpty(page);
+});
+
+test("reset clears dropped files", async ({ page }) => {
+  await gotoHydrated(page, "/");
+  await fillMutualRsaFields(page);
+  await dropFile(page, "User certificate", certificateBundle("bundle-dropped"));
+  await dropFile(page, "Certificate authority root certificate", caCertificate("ca-dropped"));
+
+  await page.getByRole("button", { name: "Delete entries and start from scratch" }).click();
+
   await page.getByLabel("Authentication method").selectOption("mutual-rsa");
   await expectMutualRsaFieldsEmpty(page);
 });
