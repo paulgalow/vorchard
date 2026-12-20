@@ -20,9 +20,11 @@ async function readFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
+    // SAFETY: readAsBinaryString always produces a string result.
     reader.onload = () => resolve(<string>reader.result);
     reader.onerror = () => reject(new Error("Error reading file"));
 
+    // oxlint-disable-next-line typescript/no-deprecated -- btoa callers need a binary string
     reader.readAsBinaryString(file);
   });
 }

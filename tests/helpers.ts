@@ -5,6 +5,7 @@ const UUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
 
 export async function readDownload(download: Download): Promise<string> {
   const path = await download.path();
+
   return readFile(path, "utf8");
 }
 
@@ -26,6 +27,7 @@ export async function downloadProfile(
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download profile" }).click();
   const download = await downloadPromise;
+
   return { download, profile: await readDownload(download) };
 }
 
@@ -39,6 +41,7 @@ export async function expectFormEmpty(page: Page) {
   ]) {
     await expect(page.getByLabel(label, { exact: true })).toHaveValue("");
   }
+
   await expect(page.getByLabel("VPN protocol")).toHaveValue("ikev2");
   await expect(page.getByLabel("Authentication method")).toHaveValue("eap-mschapv2");
 }

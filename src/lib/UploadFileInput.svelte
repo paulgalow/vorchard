@@ -22,6 +22,7 @@
     e.preventDefault();
     e.stopPropagation();
     highlight = true;
+
     if (!e.dataTransfer) return;
     e.dataTransfer.dropEffect = "copy";
   }
@@ -30,6 +31,7 @@
     e.preventDefault();
     e.stopPropagation();
     highlight = false;
+
     if (!e.dataTransfer) return;
     handleFiles(e.dataTransfer.files);
   }
@@ -38,8 +40,10 @@
     if (mimeType !== files[0]?.type) {
       // TODO: Replace alert with toast
       alert("Wrong file type. Please try again");
+
       return;
     }
+
     file = files[0];
     required = false;
     received = true;

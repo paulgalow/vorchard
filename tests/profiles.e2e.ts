@@ -22,6 +22,7 @@ test("generates an EAP-MSCHAPv2 configuration profile", async ({ page }) => {
   const masked = maskUuids(profile)
     .replace(identity!, "jane.doe.<SUFFIX>")
     .replace(password!, "<PASSWORD>");
+
   const expected = await readFile(join(dir, "fixtures", "eap-mschapv2.mobileconfig"), "utf8");
   expect(masked).toBe(expected);
 });

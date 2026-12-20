@@ -82,6 +82,7 @@
     const filteredObject = Object.fromEntries(
       Object.entries(queryParamEntries).filter(([key, value]) => value)
     );
+
     const params = new URLSearchParams(filteredObject);
 
     const siteOrigin = page.url.origin;
@@ -92,73 +93,90 @@
     navigator.clipboard.writeText(urlToShare);
   }
 
+  function getTexts(formData: FormData, names: string[]) {
+    const values: string[] = [];
+
+    for (const name of names) {
+      const value = formData.get(name);
+
+      if (value instanceof File || value == null) return null;
+
+      values.push(value);
+    }
+
+    return values;
+  }
+
+  function submitEap(fields: string[]) {
+    const [username, server, connectionName, author, idPrefix] = fields;
+
+    authName = createAuthName(username);
+    password = createPassword({});
+
+    const configProfile = renderTemplateEap(
+      username,
+      authName,
+      password,
+      server,
+      connectionName,
+      author,
+      idPrefix
+    );
+
+    downloadFile(configProfile, username);
+  }
+
+  async function submitMutualRsa(formData: FormData, fields: string[]) {
+    const [username, server, connectionName, author, idPrefix] = fields;
+    const extraFields = getTexts(formData, ["cacommonname", "certbundlepassword"]);
+
+    if (!extraFields) return;
+
+    const [caCommonName, certBundlePassword] = extraFields;
+
+    certBundle = certBundle ?? formData.get("certbundle");
+    caCert = caCert ?? formData.get("cacert");
+
+    if (certBundle instanceof File && caCert instanceof File) {
+      const certBundleData = await readFile(certBundle);
+      const caCertData = await readFile(caCert);
+      const certBundleB64 = window.btoa(certBundleData);
+      const caCertB64 = window.btoa(caCertData);
+
+      const configProfile = renderTemplateMutualRsa(
+        username,
+        certBundlePassword,
+        certBundleB64,
+        caCertB64,
+        server,
+        connectionName,
+        caCommonName,
+        author,
+        idPrefix
+      );
+
+      downloadFile(configProfile, username);
+    }
+  }
+
   async function onSubmit(e: SubmitEvent) {
+    // SAFETY: the submit event is dispatched by the form element that owns this handler.
     const formData = new FormData(<HTMLFormElement>e.target);
 
-    const username = formData.get("username");
-    if (username instanceof File || username == null) return;
+    const fields = getTexts(formData, [
+      "username",
+      "server",
+      "connection-name",
+      "author",
+      "prefix"
+    ]);
 
-    const server = formData.get("server");
-    if (server instanceof File || server == null) return;
+    if (!fields || selectedVpnProtocol !== "ikev2") return;
 
-    const connectionName = formData.get("connection-name");
-    if (connectionName instanceof File || connectionName == null) return;
-
-    const author = formData.get("author");
-    if (author instanceof File || author == null) return;
-
-    const idPrefix = formData.get("prefix");
-    if (idPrefix instanceof File || idPrefix == null) return;
-
-    switch (selectedVpnProtocol) {
-      case "ikev2":
-        if (selectedAuthMethod === "eap-mschapv2") {
-          authName = createAuthName(username);
-          password = createPassword({});
-
-          const configProfile = renderTemplateEap(
-            username,
-            authName,
-            password,
-            server,
-            connectionName,
-            author,
-            idPrefix
-          );
-          downloadFile(configProfile, username);
-        } else if (selectedAuthMethod === "mutual-rsa") {
-          const caCommonName = formData.get("cacommonname");
-          if (caCommonName instanceof File || caCommonName == null) return;
-
-          const certBundlePassword = formData.get("certbundlepassword");
-          if (certBundlePassword instanceof File || certBundlePassword == null) return;
-
-          certBundle = certBundle ?? formData.get("certbundle");
-          caCert = caCert ?? formData.get("cacert");
-          if (certBundle instanceof File && caCert instanceof File) {
-            const certBundleData = await readFile(certBundle);
-            const caCertData = await readFile(caCert);
-            const certBundleB64 = window.btoa(certBundleData);
-            const caCertB64 = window.btoa(caCertData);
-
-            const configProfile = renderTemplateMutualRsa(
-              username,
-              certBundlePassword,
-              certBundleB64,
-              caCertB64,
-              server,
-              connectionName,
-              caCommonName,
-              author,
-              idPrefix
-            );
-            downloadFile(configProfile, username);
-          }
-        }
-        break;
-
-      default:
-        break;
+    if (selectedAuthMethod === "eap-mschapv2") {
+      submitEap(fields);
+    } else if (selectedAuthMethod === "mutual-rsa") {
+      await submitMutualRsa(formData, fields);
     }
   }
 </script>
