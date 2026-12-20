@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, type Download, type Page } from "@playwright/test";
+
+const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 
 const UUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
 
@@ -44,4 +48,19 @@ export async function expectFormEmpty(page: Page) {
 
   await expect(page.getByLabel("VPN protocol")).toHaveValue("ikev2");
   await expect(page.getByLabel("Authentication method")).toHaveValue("eap-mschapv2");
+}
+
+export async function uploadCertificates(page: Page) {
+  await page.getByLabel("User certificate").setInputFiles(join(fixtures, "user.p12"));
+  await page
+    .getByLabel("Certificate authority root certificate")
+    .setInputFiles(join(fixtures, "ca.crt"));
+}
+
+export async function expectMutualRsaFieldsEmpty(page: Page) {
+  await expect(page.getByLabel("Server certificate authority common name")).toHaveValue("");
+  await expect(page.getByLabel("Certificate bundle password")).toHaveValue("");
+  await expect(page.getByLabel("User certificate")).toHaveValue("");
+  await expect(page.getByLabel("Certificate authority root certificate")).toHaveValue("");
+  await expect(page.getByText("File received")).toBeHidden();
 }

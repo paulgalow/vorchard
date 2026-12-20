@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { downloadProfile, expectFormEmpty, fillCommonFields } from "./helpers";
+import {
+  downloadProfile,
+  expectFormEmpty,
+  expectMutualRsaFieldsEmpty,
+  fillCommonFields,
+  uploadCertificates
+} from "./helpers";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
@@ -62,6 +68,22 @@ test("reset clears every field and the generated credentials", async ({ page }) 
 
   await expectFormEmpty(page);
   await expect(page.getByText("auto-generated credentials")).toBeHidden();
+});
+
+test("reset clears every Mutual RSA field and both uploaded files", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Authentication method").selectOption("mutual-rsa");
+  await fillCommonFields(page);
+  await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
+  await page.getByLabel("Certificate bundle password").fill("fixture-password");
+  await uploadCertificates(page);
+  await downloadProfile(page);
+
+  await page.getByRole("button", { name: "Delete entries and start from scratch" }).click();
+
+  await expectFormEmpty(page);
+  await page.getByLabel("Authentication method").selectOption("mutual-rsa");
+  await expectMutualRsaFieldsEmpty(page);
 });
 
 test("reset also clears fields pre-filled from a share link", async ({ page }) => {

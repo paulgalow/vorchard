@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { downloadProfile, fillCommonFields, maskUuids } from "./helpers";
+import { downloadProfile, fillCommonFields, maskUuids, uploadCertificates } from "./helpers";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 
@@ -33,12 +33,7 @@ test("generates a Mutual RSA configuration profile", async ({ page }) => {
   await fillCommonFields(page);
   await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
   await page.getByLabel("Certificate bundle password").fill("fixture-password");
-  await page
-    .locator('input[type="file"][accept="application/x-pkcs12"]')
-    .setInputFiles(join(dir, "fixtures", "user.p12"));
-  await page
-    .locator('input[type="file"][accept="application/x-x509-ca-cert"]')
-    .setInputFiles(join(dir, "fixtures", "ca.crt"));
+  await uploadCertificates(page);
 
   const { download, profile } = await downloadProfile(page);
 
