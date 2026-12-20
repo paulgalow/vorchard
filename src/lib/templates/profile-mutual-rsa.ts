@@ -1,15 +1,20 @@
+import type { MutualRsaFields, ProfileFields } from "../types";
 import { createUuid } from "../utils/strings";
 
 const formatString = (str: string, indentSpaces: number) =>
   str.match(/.{1,70}/g)?.join("\n" + " ".repeat(indentSpaces));
 
-// prettier-ignore
-const renderTemplate = (username: string, certBundlePassword: string, userCertificate: string, caCertificate: string, server: string, connectionName: string, caCommonName: string, author: string, id: string) => {
-  const userCertPayloadUuid = createUuid();
+const renderTemplate = (
+  { username, serverHost, connectionName, profileAuthor, profileIdPrefix }: ProfileFields,
+  { caCommonName, certificateBundlePassword }: MutualRsaFields,
+  certificateBundle: string,
+  caCertificate: string
+) => {
+  const certificateBundlePayloadUuid = createUuid();
   const ikeV2PayloadUuid = createUuid();
   const caCertificateUuid = createUuid();
-  const formattedUserCertString = formatString(userCertificate, 10);
-  const formattedCaCertString = formatString(caCertificate, 10);
+  const formattedCertificateBundle = formatString(certificateBundle, 10);
+  const formattedCaCertificate = formatString(caCertificate, 10);
 
   return `
 <?xml version="1.0" encoding="UTF-8"?>
@@ -61,13 +66,13 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
           <key>EnableCertificateRevocationCheck</key>
           <integer>1</integer>
           <key>LocalIdentifier</key>
-          <string>${username}.${server}</string>
+          <string>${username}.${serverHost}</string>
           <key>PayloadCertificateUUID</key>
-          <string>${userCertPayloadUuid}</string>
+          <string>${certificateBundlePayloadUuid}</string>
           <key>RemoteAddress</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>RemoteIdentifier</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>ServerCertificateIssuerCommonName</key>
           <string>${caCommonName}</string>
           <key>UseConfigurationAttributeInternalIPSubnet</key>
@@ -88,23 +93,23 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
       </dict>
       <dict>
         <key>Password</key>
-        <string>${certBundlePassword}</string>
+        <string>${certificateBundlePassword}</string>
         <key>PayloadCertificateFileName</key>
         <string>${username}.p12</string>
         <key>PayloadContent</key>
         <data>
-          ${formattedUserCertString}
+          ${formattedCertificateBundle}
         </data>
         <key>PayloadDescription</key>
         <string>PKCS#12 bundle including user certificate, user key and ca certificate</string>
         <key>PayloadDisplayName</key>
         <string>${username}.p12</string>
         <key>PayloadIdentifier</key>
-        <string>com.apple.security.pkcs12.${userCertPayloadUuid}</string>
+        <string>com.apple.security.pkcs12.${certificateBundlePayloadUuid}</string>
         <key>PayloadType</key>
         <string>com.apple.security.pkcs12</string>
         <key>PayloadUUID</key>
-        <string>${userCertPayloadUuid}</string>
+        <string>${certificateBundlePayloadUuid}</string>
         <key>PayloadVersion</key>
         <integer>1</integer>
       </dict>
@@ -113,7 +118,7 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
         <string>${caCommonName}.crt</string>
         <key>PayloadContent</key>
         <data>
-          ${formattedCaCertString}
+          ${formattedCaCertificate}
         </data>
         <key>PayloadDescription</key>
         <string>${caCommonName} CA certificate</string>
@@ -134,9 +139,9 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
     <key>PayloadDisplayName</key>
     <string>VPN IPsec</string>
     <key>PayloadIdentifier</key>
-    <string>${id}.${username}.${createUuid()}</string>
+    <string>${profileIdPrefix}.${username}.${createUuid()}</string>
     <key>PayloadOrganization</key>
-    <string>${author}</string>
+    <string>${profileAuthor}</string>
     <key>PayloadRemovalDisallowed</key>
     <false />
     <key>PayloadType</key>
@@ -148,6 +153,6 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
   </dict>
 </plist>
 `.trimStart();
-}
+};
 
 export { renderTemplate };

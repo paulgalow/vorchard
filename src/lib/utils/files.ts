@@ -7,7 +7,7 @@ function downloadFile(data: string, name: string) {
   const a = Object.assign(document.createElement("a"), {
     href,
     style: "display: none",
-    download: name + ".vpn.mobileconfig",
+    download: name + ".vpn.mobileconfig"
   });
 
   // Trigger click to download file
@@ -16,15 +16,10 @@ function downloadFile(data: string, name: string) {
   URL.revokeObjectURL(href);
 }
 
-async function readFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
+async function readFileAsBase64(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
 
-    reader.onload = () => resolve(<string>reader.result);
-    reader.onerror = () => reject(new Error("Error reading file"));
-
-    reader.readAsBinaryString(file);
-  });
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
 }
 
-export { downloadFile, readFile };
+export { downloadFile, readFileAsBase64 };

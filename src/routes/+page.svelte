@@ -1,164 +1,194 @@
 <script lang="ts">
-  import { page } from "$app/stores";
-  import { downloadFile, readFile } from "$lib/utils/files";
-  import { createAuthName, createPassword } from "$lib/utils/strings";
-  import FormHeader from "$lib/FormHeader.svelte";
-  import Username from "$lib/UsernameInput.svelte";
-  import VpnProtocolOption from "$lib/VpnProtocolOption.svelte";
-  import AuthMethodOption from "$lib/AuthMethodOption.svelte";
-  import ConnectionName from "$lib/ConnectionNameInput.svelte";
-  import ServerHost from "$lib/ServerHostInput.svelte";
-  import CaCommonName from "$lib/CaCommonNameInput.svelte";
-  import CertBundlePassword from "$lib/CertBundlePasswordInput.svelte";
-  import ProfileAuthor from "$lib/ProfileAuthorInput.svelte";
-  import ProfileIdPrefix from "$lib/ProfileIdPrefixInput.svelte";
-  import UploadFile from "$lib/UploadFileInput.svelte";
-  import ResetButton from "$lib/ResetButton.svelte";
-  import CopyUrlButton from "$lib/CopyUrlButton.svelte";
-  import DownloadButton from "$lib/DownloadButton.svelte";
-  import GeneratedCredentials from "$lib/GeneratedCredentials.svelte";
-  import Footer from "$lib/Footer.svelte";
-  import { renderTemplate as renderTemplateEap } from "$lib/templates/profile-eap-mschapv2";
-  import { renderTemplate as renderTemplateMutualRsa } from "$lib/templates/profile-mutual-rsa";
+  import { page } from "$app/state";
+  import { onMount } from "svelte";
+  import AuthMethodOption from "#lib/AuthMethodOption.svelte";
+  import CaCommonName from "#lib/CaCommonNameInput.svelte";
+  import CertificateBundlePassword from "#lib/CertificateBundlePasswordInput.svelte";
+  import ConnectionName from "#lib/ConnectionNameInput.svelte";
+  import DownloadButton from "#lib/DownloadButton.svelte";
+  import Footer from "#lib/Footer.svelte";
+  import FormHeader from "#lib/FormHeader.svelte";
+  import GeneratedCredentials from "#lib/GeneratedCredentials.svelte";
+  import ProfileAuthor from "#lib/ProfileAuthorInput.svelte";
+  import ProfileIdPrefix from "#lib/ProfileIdPrefixInput.svelte";
+  import ResetButton from "#lib/ResetButton.svelte";
+  import ServerHost from "#lib/ServerHostInput.svelte";
+  import ShareLinkButton from "#lib/ShareLinkButton.svelte";
+  import { renderTemplate as renderTemplateEap } from "#lib/templates/profile-eap-mschapv2.ts";
+  import { renderTemplate as renderTemplateMutualRsa } from "#lib/templates/profile-mutual-rsa.ts";
+  import type {
+    AuthMethod,
+    AuthMethodId,
+    MutualRsaFields,
+    ProfileFields,
+    VpnProtocol,
+    VpnProtocolId
+  } from "#lib/types.ts";
+  import UploadFile from "#lib/UploadFileInput.svelte";
+  import Username from "#lib/UsernameInput.svelte";
+  import { downloadFile, readFileAsBase64 } from "#lib/utils/files.ts";
+  import { createEapIdentity, createEapPassword } from "#lib/utils/strings.ts";
+  import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
 
   const SITE_NAME = "Vorchard";
-  const SITE_DESCRIPTION =
-    "Create VPN configuration profiles for iOS, iPadOS and macOS devices";
+  const SITE_DESCRIPTION = "Create VPN configuration profiles for iOS, iPadOS and macOS devices";
 
   const VPN_PROTOCOLS: VpnProtocol[] = [
     { name: "IPsec IKEv2", id: "ikev2", status: "supported" },
-    { name: "WireGuard", id: "wireguard", status: "unsupported" },
+    { name: "WireGuard", id: "wireguard", status: "unsupported" }
   ];
 
   const AUTH_METHODS: AuthMethod[] = [
     { name: "EAP-MSCHAPv2", id: "eap-mschapv2", status: "supported" },
-    { name: "Mutual RSA", id: "mutual-rsa", status: "supported" },
+    { name: "Mutual RSA", id: "mutual-rsa", status: "supported" }
   ];
 
-  let formEl: HTMLFormElement;
-  let authName: string;
-  let password: string;
-  let certBundle: FormDataEntryValue | null;
-  let caCert: FormDataEntryValue | null;
+  const VPN_PROTOCOL_DEFAULT: VpnProtocolId = "ikev2";
+  const AUTH_METHOD_DEFAULT: AuthMethodId = "eap-mschapv2";
 
-  // Initialize form state from query params if present
-  const appParams = $page.url.searchParams;
-  let selectedVpnProtocol = appParams.get("proto") ?? "ikev2";
-  let selectedAuthMethod = appParams.get("auth") ?? "eap-mschapv2";
-  let connectionName = appParams.get("name") ?? "";
-  let server = appParams.get("server") ?? "";
-  let caCommonName = appParams.get("cacommonname") ?? "";
-  let author = appParams.get("author") ?? "";
-  let idPrefix = appParams.get("prefix") ?? "";
+  let eapIdentity = $state("");
+  let eapPassword = $state("");
+  let certificateBundle: FormDataEntryValue | null = $state(null);
+  let caCertificate: FormDataEntryValue | null = $state(null);
 
-  function resetForm() {
-    formEl.reset();
-    authName = "";
-    password = "";
-    selectedVpnProtocol = "ikev2";
-    selectedAuthMethod = "eap-mschapv2";
-    connectionName = "";
-    server = "";
-    caCommonName = "";
-    author = "";
-    idPrefix = "";
-    certBundle = null;
-    caCert = null;
+  let selectedVpnProtocol = $state<VpnProtocolId>(VPN_PROTOCOL_DEFAULT);
+  let selectedAuthMethod = $state<AuthMethodId>(AUTH_METHOD_DEFAULT);
+  let connectionName = $state("");
+  let serverHost = $state("");
+  let caCommonName = $state("");
+  let profileAuthor = $state("");
+  let profileIdPrefix = $state("");
+
+  onMount(() => {
+    const appParams = page.url.searchParams;
+
+    selectedVpnProtocol = findOptionId(VPN_PROTOCOLS, appParams.get("proto"), selectedVpnProtocol);
+    selectedAuthMethod = findOptionId(AUTH_METHODS, appParams.get("auth"), selectedAuthMethod);
+    connectionName = appParams.get("name") ?? connectionName;
+    serverHost = appParams.get("server") ?? serverHost;
+    caCommonName = appParams.get("cacommonname") ?? caCommonName;
+    profileAuthor = appParams.get("author") ?? profileAuthor;
+    profileIdPrefix = appParams.get("prefix") ?? profileIdPrefix;
+
+    document.documentElement.dataset.hydrated = "";
+  });
+
+  function findOptionId<Id extends string>(
+    options: { id: Id }[],
+    value: string | null,
+    fallback: Id
+  ) {
+    return options.find((option) => option.id === value)?.id ?? fallback;
   }
 
-  function copyUrl() {
+  function clearGenerated() {
+    eapIdentity = "";
+    eapPassword = "";
+    certificateBundle = null;
+    caCertificate = null;
+  }
+
+  function copyShareLink() {
     const queryParamEntries = {
       proto: selectedVpnProtocol,
       auth: selectedAuthMethod,
       name: connectionName,
-      server,
+      server: serverHost,
       cacommonname: caCommonName,
-      author,
-      prefix: idPrefix,
+      author: profileAuthor,
+      prefix: profileIdPrefix
     };
 
-    // Create new object containing all query params that have a truthy value
     const filteredObject = Object.fromEntries(
-      Object.entries(queryParamEntries).filter(([key, value]) => value)
+      Object.entries(queryParamEntries).filter(([, value]) => value)
     );
+
     const params = new URLSearchParams(filteredObject);
 
-    const siteOrigin = $page.url.origin;
-    const pathname = $page.url.pathname;
+    const siteOrigin = page.url.origin;
+    const pathname = page.url.pathname;
     // URLSearchParams encodes blank spaces with "+", instead of "%20"
     const paramsString = params.toString().replaceAll("+", "%20");
     const urlToShare = `${siteOrigin}${pathname}?${paramsString}`;
     navigator.clipboard.writeText(urlToShare);
   }
 
-  async function onSubmit(e: SubmitEvent) {
-    const formData = new FormData(<HTMLFormElement>e.target);
+  function readText(formData: FormData, name: string) {
+    const value = formData.get(name);
 
-    const username = formData.get("username");
-    if (username instanceof File || username == null) return;
+    if (value instanceof File || value == null) return null;
 
-    const server = formData.get("server");
-    if (server instanceof File || server == null) return;
+    return value;
+  }
 
-    const connectionName = formData.get("connection-name");
-    if (connectionName instanceof File || connectionName == null) return;
+  function readProfileFields(formData: FormData): ProfileFields | null {
+    const username = readText(formData, "username");
+    const serverHost = readText(formData, "server");
+    const connectionName = readText(formData, "connection-name");
+    const profileAuthor = readText(formData, "author");
+    const profileIdPrefix = readText(formData, "prefix");
 
-    const author = formData.get("author");
-    if (author instanceof File || author == null) return;
+    if (
+      username === null ||
+      serverHost === null ||
+      connectionName === null ||
+      profileAuthor === null ||
+      profileIdPrefix === null
+    ) {
+      return null;
+    }
 
-    const idPrefix = formData.get("prefix");
-    if (idPrefix instanceof File || idPrefix == null) return;
+    return { username, serverHost, connectionName, profileAuthor, profileIdPrefix };
+  }
 
-    switch (selectedVpnProtocol) {
-      case "ikev2":
-        if (selectedAuthMethod === "eap-mschapv2") {
-          authName = createAuthName(username);
-          password = createPassword({});
+  function readMutualRsaFields(formData: FormData): MutualRsaFields | null {
+    const caCommonName = readText(formData, "cacommonname");
+    const certificateBundlePassword = readText(formData, "certbundlepassword");
 
-          const configProfile = renderTemplateEap(
-            username,
-            authName,
-            password,
-            server,
-            connectionName,
-            author,
-            idPrefix
-          );
-          downloadFile(configProfile, username);
-        } else if (selectedAuthMethod === "mutual-rsa") {
-          const caCommonName = formData.get("cacommonname");
-          if (caCommonName instanceof File || caCommonName == null) return;
+    if (caCommonName === null || certificateBundlePassword === null) return null;
 
-          const certBundlePassword = formData.get("certbundlepassword");
-          if (certBundlePassword instanceof File || certBundlePassword == null)
-            return;
+    return { caCommonName, certificateBundlePassword };
+  }
 
-          certBundle = certBundle ?? formData.get("certbundle");
-          caCert = caCert ?? formData.get("cacert");
-          if (certBundle instanceof File && caCert instanceof File) {
-            const certBundleData = await readFile(certBundle);
-            const caCertData = await readFile(caCert);
-            const certBundleB64 = window.btoa(certBundleData);
-            const caCertB64 = window.btoa(caCertData);
+  function submitEap(profile: ProfileFields) {
+    eapIdentity = createEapIdentity(profile.username);
+    eapPassword = createEapPassword();
 
-            const configProfile = renderTemplateMutualRsa(
-              username,
-              certBundlePassword,
-              certBundleB64,
-              caCertB64,
-              server,
-              connectionName,
-              caCommonName,
-              author,
-              idPrefix
-            );
-            downloadFile(configProfile, username);
-          }
-        }
-        break;
+    downloadFile(renderTemplateEap(profile, eapIdentity, eapPassword), profile.username);
+  }
 
-      default:
-        break;
+  async function submitMutualRsa(formData: FormData, profile: ProfileFields) {
+    const mutualRsa = readMutualRsaFields(formData);
+
+    if (!mutualRsa) return;
+
+    certificateBundle = certificateBundle ?? formData.get("certbundle");
+    caCertificate = caCertificate ?? formData.get("cacert");
+
+    if (certificateBundle instanceof File && caCertificate instanceof File) {
+      const certificateBundleB64 = await readFileAsBase64(certificateBundle);
+      const caCertificateB64 = await readFileAsBase64(caCertificate);
+
+      const configProfile = renderTemplateMutualRsa(
+        profile,
+        mutualRsa,
+        certificateBundleB64,
+        caCertificateB64
+      );
+
+      downloadFile(configProfile, profile.username);
+    }
+  }
+
+  async function onSubmit(formData: FormData) {
+    const profile = readProfileFields(formData);
+
+    if (!profile || selectedVpnProtocol !== "ikev2") return;
+
+    if (selectedAuthMethod === "eap-mschapv2") {
+      submitEap(profile);
+    } else if (selectedAuthMethod === "mutual-rsa") {
+      await submitMutualRsa(formData, profile);
     }
   }
 </script>
@@ -169,9 +199,16 @@
 
 <main class="flex justify-center">
   <div class="max-w-xl pt-8">
-    <form on:submit|preventDefault={onSubmit} bind:this={formEl} method="post">
-      <div class="shadow-md rounded-md overflow-hidden">
-        <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        onSubmit(new FormData(e.currentTarget));
+      }}
+      onreset={clearGenerated}
+      method="post"
+    >
+      <div class="overflow-hidden rounded-md shadow-md">
+        <div class="space-y-6 bg-white px-4 py-5 sm:p-6">
           <FormHeader {SITE_NAME} {SITE_DESCRIPTION} />
 
           <Username />
@@ -182,7 +219,7 @@
           </div>
 
           <ConnectionName bind:connectionName />
-          <ServerHost bind:server />
+          <ServerHost bind:serverHost />
 
           {#if selectedAuthMethod === "mutual-rsa"}
             <CaCommonName bind:caCommonName />
@@ -191,35 +228,35 @@
               name="certbundle"
               mimeType="application/x-pkcs12"
               description="PKCS #12 certificate bundle (.p12)"
-              bind:file={certBundle}
+              bind:file={certificateBundle}
             />
 
-            <CertBundlePassword />
+            <CertificateBundlePassword />
             <UploadFile
               title="Certificate authority root certificate"
               name="cacert"
               mimeType="application/x-x509-ca-cert"
               description="Certificate file (.crt)"
-              bind:file={caCert}
+              bind:file={caCertificate}
             />
           {/if}
 
-          <ProfileAuthor bind:author />
-          <ProfileIdPrefix bind:idPrefix />
+          <ProfileAuthor bind:profileAuthor />
+          <ProfileIdPrefix bind:profileIdPrefix />
 
-          {#if authName && password}
+          {#if eapIdentity && eapPassword}
             <hr />
-            <GeneratedCredentials {authName} {password} />
+            <GeneratedCredentials {eapIdentity} {eapPassword} />
           {/if}
         </div>
 
         <div
-          class="flex items-center justify-center space-x-4 px-4 py-4 bg-orange-50 text-right sm:px-6"
+          class="flex items-center justify-center space-x-4 bg-orange-50 px-4 py-4 text-right sm:px-6"
         >
           <div class="mr-auto">
-            <ResetButton on:resetform={resetForm} />
+            <ResetButton />
           </div>
-          <CopyUrlButton on:copyurl={copyUrl} />
+          <ShareLinkButton oncopysharelink={copyShareLink} />
           <DownloadButton />
         </div>
       </div>

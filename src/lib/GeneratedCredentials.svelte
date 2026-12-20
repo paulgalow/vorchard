@@ -1,6 +1,5 @@
 <script lang="ts">
-  export let authName: string;
-  export let password: string;
+  let { eapIdentity, eapPassword }: { eapIdentity: string; eapPassword: string } = $props();
 </script>
 
 <div class="col-span-6 sm:col-span-6 lg:col-span-2">
@@ -10,15 +9,15 @@
 </div>
 <div class="space-y-2">
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 mr-auto">Identifier</p>
+    <p class="mr-auto text-sm font-medium text-gray-700">EAP identity</p>
     <button
-      on:click={() => navigator.clipboard.writeText(authName)}
+      onclick={() => navigator.clipboard.writeText(eapIdentity)}
       type="button"
-      title="Copy identifier to clipboard"
-      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"
+      title="Copy EAP identity to clipboard"
+      class="focus:rounded-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
-        class="h-6 w-6 mb-1 text-orange-700 hover:text-orange-700 hover:scale-105 active:text-orange-300 active:scale-125 transition"
+        class="mb-1 h-6 w-6 text-orange-700 transition hover:scale-105 hover:text-orange-700 active:scale-125 active:text-orange-300"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -32,24 +31,22 @@
       </svg>
     </button>
   </div>
-  <p
-    class="max-w-xs sm:max-w-lg text-sm font-mono text-orange-700 leading-normal break-words"
-  >
-    {authName}
+  <p class="max-w-xs font-mono text-sm leading-normal break-words text-orange-700 sm:max-w-lg">
+    {eapIdentity}
   </p>
 </div>
 
 <div class="space-y-2">
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 mr-auto">Pre-Shared Key</p>
+    <p class="mr-auto text-sm font-medium text-gray-700">EAP password</p>
     <button
-      on:click={() => navigator.clipboard.writeText(password)}
+      onclick={() => navigator.clipboard.writeText(eapPassword)}
       type="button"
-      title="Copy pre-shared key to clipboard"
-      class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"
+      title="Copy EAP password to clipboard"
+      class="focus:rounded-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
-        class="h-6 w-6 mb-1 text-orange-700 hover:text-orange-700 hover:scale-105 active:text-orange-300 active:scale-125 transition"
+        class="mb-1 h-6 w-6 text-orange-700 transition hover:scale-105 hover:text-orange-700 active:scale-125 active:text-orange-300"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -64,17 +61,15 @@
     </button>
   </div>
 
-  <p
-    class="max-w-xs sm:max-w-lg text-sm font-mono text-orange-700 leading-normal break-words"
-  >
-    {password}
+  <p class="max-w-xs font-mono text-sm leading-normal break-words text-orange-700 sm:max-w-lg">
+    {eapPassword}
   </p>
 </div>
 
 <!-- Type -->
 <div class="space-y-2">
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 mr-auto">Type</p>
+    <p class="mr-auto text-sm font-medium text-gray-700">Type</p>
   </div>
-  <p class="text-sm font-mono text-orange-700">EAP</p>
+  <p class="font-mono text-sm text-orange-700">EAP</p>
 </div>

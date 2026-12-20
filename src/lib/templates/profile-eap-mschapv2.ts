@@ -1,7 +1,11 @@
+import type { ProfileFields } from "../types";
 import { createUuid } from "../utils/strings";
 
-// prettier-ignore
-const renderTemplate = (username: string, authName: string, authPassword: string, server: string, connectionName: string, author: string, id: string) => {
+const renderTemplate = (
+  { username, serverHost, connectionName, profileAuthor, profileIdPrefix }: ProfileFields,
+  eapIdentity: string,
+  eapPassword: string
+) => {
   const ikeV2PayloadUuid = createUuid();
 
   return `
@@ -19,9 +23,9 @@ const renderTemplate = (username: string, authName: string, authPassword: string
         <key>IKEv2</key>
         <dict>
           <key>AuthName</key>
-          <string>${authName}</string>
+          <string>${eapIdentity}</string>
           <key>AuthPassword</key>
-          <string>${authPassword}</string>
+          <string>${eapPassword}</string>
           <key>AuthenticationMethod</key>
           <string>Certificate</string>
           <key>ChildSecurityAssociationParameters</key>
@@ -60,9 +64,9 @@ const renderTemplate = (username: string, authName: string, authPassword: string
             <integer>60</integer>
           </dict>
           <key>RemoteAddress</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>RemoteIdentifier</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>LocalIdentifier</key>
           <string>${username}</string>
           <key>UseConfigurationAttributeInternalIPSubnet</key>
@@ -87,9 +91,9 @@ const renderTemplate = (username: string, authName: string, authPassword: string
     <key>PayloadDisplayName</key>
     <string>VPN IPsec</string>
     <key>PayloadIdentifier</key>
-    <string>${id}.${username}.${createUuid()}</string>
+    <string>${profileIdPrefix}.${username}.${createUuid()}</string>
     <key>PayloadOrganization</key>
-    <string>${author}</string>
+    <string>${profileAuthor}</string>
     <key>PayloadRemovalDisallowed</key>
     <false />
     <key>PayloadType</key>
@@ -101,6 +105,6 @@ const renderTemplate = (username: string, authName: string, authPassword: string
   </dict>
 </plist>
 `.trimStart();
-}
+};
 
 export { renderTemplate };

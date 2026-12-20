@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "sortImports": { "newlinesBetween": false },
+  "sortPackageJson": { "sortScripts": true },
+  "sortTailwindcss": { "stylesheet": "./src/app.css" },
+  "svelte": true,
+  "ignorePatterns": [
+    "**/.agents/**",
+    "**/.claude/**",
+    "**/.pnpm-store/**",
+    ".svelte-kit/**",
+    ".vercel/**",
+    "build/**",
+    "playwright-report/**",
+    "pnpm-lock.yaml",
+    "test-results/**",
+    "tests/fixtures/**",
+    "tools/oxlint/anti-slop/**"
+  ],
+  "trailingComma": "none"
+}

@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
-  export let title = "Copy URL";
-  const dispatch = createEventDispatcher();
+  let { title = "Copy URL", oncopysharelink }: { title?: string; oncopysharelink: () => void } =
+    $props();
 </script>
 
 <button
-  on:click={() => dispatch("copyurl")}
+  onclick={oncopysharelink}
   type="button"
-  class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+  class="inline-flex justify-center rounded-md border border-transparent bg-orange-500 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-orange-600 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
   {title}
 >
   <svg

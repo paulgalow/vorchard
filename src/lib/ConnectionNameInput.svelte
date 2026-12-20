@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let connectionName: string;
+  let { connectionName = $bindable() }: { connectionName: string } = $props();
 </script>
 
 <div>
@@ -18,6 +18,6 @@
     data-lpignore="true"
     placeholder="Example Company VPN"
     required
-    class="mt-1 focus:ring-orange-500 focus:border-orange-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+    class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
   />
 </div>
