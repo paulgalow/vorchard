@@ -1,6 +1,11 @@
 {
 	"name": "vorchard",
 	"private": true,
+	"type": "module",
+	"engines": {
+		"node": "26.x"
+	},
+	"packageManager": "pnpm@12.29.0",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -36,6 +41,5 @@
 		"tslib": "^2.6.2",
 		"typescript": "^5.3.3",
 		"vite": "^5.0.10"
-	},
-	"type": "module"
+	}
 }
