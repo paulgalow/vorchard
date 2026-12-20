@@ -1,7 +1,14 @@
 import { createUuid } from "../utils/strings";
 
-// prettier-ignore
-const renderTemplate = (username: string, eapIdentity: string, eapPassword: string, server: string, connectionName: string, author: string, id: string) => {
+const renderTemplate = (
+  username: string,
+  eapIdentity: string,
+  eapPassword: string,
+  server: string,
+  connectionName: string,
+  author: string,
+  id: string
+) => {
   const ikeV2PayloadUuid = createUuid();
 
   return `

@@ -20,7 +20,6 @@ export default defineConfig({
           "form-action": ["self"],
           "manifest-src": ["self"],
           "base-uri": ["none"],
-          "frame-ancestors": ["none"],
           "media-src": ["none"],
           "object-src": ["none"],
           "worker-src": ["none"],

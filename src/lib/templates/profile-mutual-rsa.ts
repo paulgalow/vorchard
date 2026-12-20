@@ -3,8 +3,17 @@ import { createUuid } from "../utils/strings";
 const formatString = (str: string, indentSpaces: number) =>
   str.match(/.{1,70}/g)?.join("\n" + " ".repeat(indentSpaces));
 
-// prettier-ignore
-const renderTemplate = (username: string, certBundlePassword: string, userCertificate: string, caCertificate: string, server: string, connectionName: string, caCommonName: string, author: string, id: string) => {
+const renderTemplate = (
+  username: string,
+  certBundlePassword: string,
+  userCertificate: string,
+  caCertificate: string,
+  server: string,
+  connectionName: string,
+  caCommonName: string,
+  author: string,
+  id: string
+) => {
   const userCertPayloadUuid = createUuid();
   const ikeV2PayloadUuid = createUuid();
   const caCertificateUuid = createUuid();

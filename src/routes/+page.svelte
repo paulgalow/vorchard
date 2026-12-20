@@ -89,7 +89,6 @@
       prefix: idPrefix
     };
 
-    // Create new object containing all query params that have a truthy value
     const filteredObject = Object.fromEntries(
       Object.entries(queryParamEntries).filter(([key, value]) => value)
     );
