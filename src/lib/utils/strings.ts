@@ -21,7 +21,7 @@ function createRandomIndex(max = 24) {
 function createAuthName(username: string, length = 25) {
   return `${username}.${createPassword({
     length,
-    withUnderscore: false,
+    withUnderscore: false
   })}`;
 }
 
@@ -30,7 +30,7 @@ function createPassword({
   withUppercase = true,
   withLowercase = true,
   withDigit = true,
-  withUnderscore = true,
+  withUnderscore = true
 }: PasswordOptions) {
   let characters = "";
   if (withUppercase) characters += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -41,14 +41,10 @@ function createPassword({
   const contains = (arr: string[], regex: RegExp, minCount: number) =>
     arr.filter((e) => e.match(regex)).length > minCount;
 
-  const hasUppercase = (arr: string[], minCount: number) =>
-    contains(arr, /[A-Z]/, minCount);
-  const hasLowercase = (arr: string[], minCount: number) =>
-    contains(arr, /[a-z]/, minCount);
-  const hasDigit = (arr: string[], minCount: number) =>
-    contains(arr, /[0-9]/, minCount);
-  const hasUnderscore = (arr: string[], minCount: number) =>
-    contains(arr, /_/, minCount);
+  const hasUppercase = (arr: string[], minCount: number) => contains(arr, /[A-Z]/, minCount);
+  const hasLowercase = (arr: string[], minCount: number) => contains(arr, /[a-z]/, minCount);
+  const hasDigit = (arr: string[], minCount: number) => contains(arr, /[0-9]/, minCount);
+  const hasUnderscore = (arr: string[], minCount: number) => contains(arr, /_/, minCount);
 
   for (;;) {
     const result = Array.from(

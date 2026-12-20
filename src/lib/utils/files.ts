@@ -7,7 +7,7 @@ function downloadFile(data: string, name: string) {
   const a = Object.assign(document.createElement("a"), {
     href,
     style: "display: none",
-    download: name + ".vpn.mobileconfig",
+    download: name + ".vpn.mobileconfig"
   });
 
   // Trigger click to download file

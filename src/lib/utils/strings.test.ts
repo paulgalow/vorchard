@@ -26,9 +26,7 @@ describe("EAP password", () => {
 describe("EAP identity", () => {
   it("is the username, a dot and a 25 character suffix without underscores", () => {
     for (let i = 0; i < 200; i++) {
-      expect(createAuthName("jane.doe")).toMatch(
-        /^jane\.doe\.[A-Za-z0-9]{25}$/
-      );
+      expect(createAuthName("jane.doe")).toMatch(/^jane\.doe\.[A-Za-z0-9]{25}$/);
     }
   });
 

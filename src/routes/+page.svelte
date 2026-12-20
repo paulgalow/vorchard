@@ -1,39 +1,38 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import { page } from "$app/state";
-  import { downloadFile, readFile } from "#lib/utils/files.ts";
-  import { createAuthName, createPassword } from "#lib/utils/strings.ts";
-  import FormHeader from "#lib/FormHeader.svelte";
-  import Username from "#lib/UsernameInput.svelte";
-  import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
+  import { tick } from "svelte";
   import AuthMethodOption from "#lib/AuthMethodOption.svelte";
-  import ConnectionName from "#lib/ConnectionNameInput.svelte";
-  import ServerHost from "#lib/ServerHostInput.svelte";
   import CaCommonName from "#lib/CaCommonNameInput.svelte";
   import CertBundlePassword from "#lib/CertBundlePasswordInput.svelte";
-  import ProfileAuthor from "#lib/ProfileAuthorInput.svelte";
-  import ProfileIdPrefix from "#lib/ProfileIdPrefixInput.svelte";
-  import UploadFile from "#lib/UploadFileInput.svelte";
-  import ResetButton from "#lib/ResetButton.svelte";
+  import ConnectionName from "#lib/ConnectionNameInput.svelte";
   import CopyUrlButton from "#lib/CopyUrlButton.svelte";
   import DownloadButton from "#lib/DownloadButton.svelte";
-  import GeneratedCredentials from "#lib/GeneratedCredentials.svelte";
   import Footer from "#lib/Footer.svelte";
+  import FormHeader from "#lib/FormHeader.svelte";
+  import GeneratedCredentials from "#lib/GeneratedCredentials.svelte";
+  import ProfileAuthor from "#lib/ProfileAuthorInput.svelte";
+  import ProfileIdPrefix from "#lib/ProfileIdPrefixInput.svelte";
+  import ResetButton from "#lib/ResetButton.svelte";
+  import ServerHost from "#lib/ServerHostInput.svelte";
   import { renderTemplate as renderTemplateEap } from "#lib/templates/profile-eap-mschapv2.ts";
   import { renderTemplate as renderTemplateMutualRsa } from "#lib/templates/profile-mutual-rsa.ts";
+  import UploadFile from "#lib/UploadFileInput.svelte";
+  import Username from "#lib/UsernameInput.svelte";
+  import { downloadFile, readFile } from "#lib/utils/files.ts";
+  import { createAuthName, createPassword } from "#lib/utils/strings.ts";
+  import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
 
   const SITE_NAME = "Vorchard";
-  const SITE_DESCRIPTION =
-    "Create VPN configuration profiles for iOS, iPadOS and macOS devices";
+  const SITE_DESCRIPTION = "Create VPN configuration profiles for iOS, iPadOS and macOS devices";
 
   const VPN_PROTOCOLS: VpnProtocol[] = [
     { name: "IPsec IKEv2", id: "ikev2", status: "supported" },
-    { name: "WireGuard", id: "wireguard", status: "unsupported" },
+    { name: "WireGuard", id: "wireguard", status: "unsupported" }
   ];
 
   const AUTH_METHODS: AuthMethod[] = [
     { name: "EAP-MSCHAPv2", id: "eap-mschapv2", status: "supported" },
-    { name: "Mutual RSA", id: "mutual-rsa", status: "supported" },
+    { name: "Mutual RSA", id: "mutual-rsa", status: "supported" }
   ];
 
   let formEl: HTMLFormElement | undefined = $state();
@@ -76,7 +75,7 @@
       server,
       cacommonname: caCommonName,
       author,
-      prefix: idPrefix,
+      prefix: idPrefix
     };
 
     // Create new object containing all query params that have a truthy value
@@ -132,8 +131,7 @@
           if (caCommonName instanceof File || caCommonName == null) return;
 
           const certBundlePassword = formData.get("certbundlepassword");
-          if (certBundlePassword instanceof File || certBundlePassword == null)
-            return;
+          if (certBundlePassword instanceof File || certBundlePassword == null) return;
 
           certBundle = certBundle ?? formData.get("certbundle");
           caCert = caCert ?? formData.get("cacert");
@@ -179,8 +177,8 @@
       bind:this={formEl}
       method="post"
     >
-      <div class="shadow-md rounded-md overflow-hidden">
-        <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
+      <div class="overflow-hidden rounded-md shadow-md">
+        <div class="space-y-6 bg-white px-4 py-5 sm:p-6">
           <FormHeader {SITE_NAME} {SITE_DESCRIPTION} />
 
           <Username />
@@ -223,7 +221,7 @@
         </div>
 
         <div
-          class="flex items-center justify-center space-x-4 px-4 py-4 bg-orange-50 text-right sm:px-6"
+          class="flex items-center justify-center space-x-4 bg-orange-50 px-4 py-4 text-right sm:px-6"
         >
           <div class="mr-auto">
             <ResetButton onresetform={resetForm} />

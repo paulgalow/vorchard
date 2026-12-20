@@ -1,14 +1,11 @@
 <script lang="ts">
-  let {
-    title = "Copy URL",
-    oncopyurl,
-  }: { title?: string; oncopyurl: () => void } = $props();
+  let { title = "Copy URL", oncopyurl }: { title?: string; oncopyurl: () => void } = $props();
 </script>
 
 <button
   onclick={oncopyurl}
   type="button"
-  class="inline-flex justify-center py-2 px-4 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-orange-500 hover:bg-orange-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+  class="inline-flex justify-center rounded-md border border-transparent bg-orange-500 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-orange-600 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
   {title}
 >
   <svg

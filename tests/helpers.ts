@@ -1,42 +1,44 @@
-import { expect, type Download, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { readFile } from "node:fs/promises";
+import { expect, type Download, type Page } from "@playwright/test";
 
 const UUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
 
 export async function readDownload(download: Download): Promise<string> {
-	const path = await download.path();
-	return readFile(path, 'utf8');
+  const path = await download.path();
+  return readFile(path, "utf8");
 }
 
 export function maskUuids(profile: string): string {
-	return profile.replaceAll(UUID, '<UUID>');
+  return profile.replaceAll(UUID, "<UUID>");
 }
 
 export async function fillCommonFields(page: Page) {
-	await page.getByLabel('Username', { exact: true }).fill('jane.doe');
-	await page.getByLabel('Connection name').fill('Example Company VPN');
-	await page.getByLabel('Server host').fill('vpn.example.com');
-	await page.getByLabel('Profile author').fill('Example Company');
-	await page.getByLabel('Profile ID prefix').fill('example.com.config.vpn.ipsec');
+  await page.getByLabel("Username", { exact: true }).fill("jane.doe");
+  await page.getByLabel("Connection name").fill("Example Company VPN");
+  await page.getByLabel("Server host").fill("vpn.example.com");
+  await page.getByLabel("Profile author").fill("Example Company");
+  await page.getByLabel("Profile ID prefix").fill("example.com.config.vpn.ipsec");
 }
 
-export async function downloadProfile(page: Page): Promise<{ download: Download; profile: string }> {
-	const downloadPromise = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Download profile' }).click();
-	const download = await downloadPromise;
-	return { download, profile: await readDownload(download) };
+export async function downloadProfile(
+  page: Page
+): Promise<{ download: Download; profile: string }> {
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download profile" }).click();
+  const download = await downloadPromise;
+  return { download, profile: await readDownload(download) };
 }
 
 export async function expectFormEmpty(page: Page) {
-	for (const label of [
-		'Username',
-		'Connection name',
-		'Server host',
-		'Profile author',
-		'Profile ID prefix'
-	]) {
-		await expect(page.getByLabel(label, { exact: true })).toHaveValue('');
-	}
-	await expect(page.getByLabel('VPN protocol')).toHaveValue('ikev2');
-	await expect(page.getByLabel('Authentication method')).toHaveValue('eap-mschapv2');
+  for (const label of [
+    "Username",
+    "Connection name",
+    "Server host",
+    "Profile author",
+    "Profile ID prefix"
+  ]) {
+    await expect(page.getByLabel(label, { exact: true })).toHaveValue("");
+  }
+  await expect(page.getByLabel("VPN protocol")).toHaveValue("ikev2");
+  await expect(page.getByLabel("Authentication method")).toHaveValue("eap-mschapv2");
 }

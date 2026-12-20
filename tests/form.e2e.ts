@@ -1,78 +1,76 @@
-import { expect, test } from '@playwright/test';
-import { downloadProfile, expectFormEmpty, fillCommonFields } from './helpers';
+import { expect, test } from "@playwright/test";
+import { downloadProfile, expectFormEmpty, fillCommonFields } from "./helpers";
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-test('share link round-trips the non-secret fields', async ({ page }) => {
-	await page.goto('/');
-	await page.getByLabel('Authentication method').selectOption('mutual-rsa');
-	await fillCommonFields(page);
-	await page
-		.getByLabel('Server certificate authority common name')
-		.fill('ca.example.com');
-	await page.getByLabel('Certificate bundle password').fill('fixture-password');
+test("share link round-trips the non-secret fields", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Authentication method").selectOption("mutual-rsa");
+  await fillCommonFields(page);
+  await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
+  await page.getByLabel("Certificate bundle password").fill("fixture-password");
 
-	await page.getByRole('button', { name: 'Copy URL' }).click();
-	const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByRole("button", { name: "Copy URL" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
 
-	const url = new URL(link);
-	expect(Object.fromEntries(url.searchParams)).toEqual({
-		proto: 'ikev2',
-		auth: 'mutual-rsa',
-		name: 'Example Company VPN',
-		server: 'vpn.example.com',
-		cacommonname: 'ca.example.com',
-		author: 'Example Company',
-		prefix: 'example.com.config.vpn.ipsec'
-	});
-	expect(link).not.toContain('fixture-password');
-	expect(link).not.toContain('jane.doe');
+  const url = new URL(link);
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    proto: "ikev2",
+    auth: "mutual-rsa",
+    name: "Example Company VPN",
+    server: "vpn.example.com",
+    cacommonname: "ca.example.com",
+    author: "Example Company",
+    prefix: "example.com.config.vpn.ipsec"
+  });
+  expect(link).not.toContain("fixture-password");
+  expect(link).not.toContain("jane.doe");
 
-	await page.goto(link);
+  await page.goto(link);
 
-	await expect(page.getByLabel('Authentication method')).toHaveValue('mutual-rsa');
-	await expect(page.getByLabel('Connection name')).toHaveValue('Example Company VPN');
-	await expect(page.getByLabel('Server host')).toHaveValue('vpn.example.com');
-	await expect(page.getByLabel('Server certificate authority common name')).toHaveValue(
-		'ca.example.com'
-	);
-	await expect(page.getByLabel('Profile author')).toHaveValue('Example Company');
-	await expect(page.getByLabel('Profile ID prefix')).toHaveValue('example.com.config.vpn.ipsec');
-	await expect(page.getByLabel('Username', { exact: true })).toHaveValue('');
-	await expect(page.getByLabel('Certificate bundle password')).toHaveValue('');
+  await expect(page.getByLabel("Authentication method")).toHaveValue("mutual-rsa");
+  await expect(page.getByLabel("Connection name")).toHaveValue("Example Company VPN");
+  await expect(page.getByLabel("Server host")).toHaveValue("vpn.example.com");
+  await expect(page.getByLabel("Server certificate authority common name")).toHaveValue(
+    "ca.example.com"
+  );
+  await expect(page.getByLabel("Profile author")).toHaveValue("Example Company");
+  await expect(page.getByLabel("Profile ID prefix")).toHaveValue("example.com.config.vpn.ipsec");
+  await expect(page.getByLabel("Username", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Certificate bundle password")).toHaveValue("");
 });
 
-test('share link of an EAP-MSCHAPv2 form contains no generated credentials', async ({ page }) => {
-	await page.goto('/');
-	await fillCommonFields(page);
-	const { profile } = await downloadProfile(page);
-	const password = profile.match(/<key>AuthPassword<\/key>\s*<string>([^<]+)<\/string>/)![1];
+test("share link of an EAP-MSCHAPv2 form contains no generated credentials", async ({ page }) => {
+  await page.goto("/");
+  await fillCommonFields(page);
+  const { profile } = await downloadProfile(page);
+  const password = profile.match(/<key>AuthPassword<\/key>\s*<string>([^<]+)<\/string>/)![1];
 
-	await page.getByRole('button', { name: 'Copy URL' }).click();
-	const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByRole("button", { name: "Copy URL" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
 
-	expect(link).not.toContain(password);
+  expect(link).not.toContain(password);
 });
 
-test('reset clears every field and the generated credentials', async ({ page }) => {
-	await page.goto('/');
-	await fillCommonFields(page);
-	await downloadProfile(page);
-	await expect(page.getByText('auto-generated credentials')).toBeVisible();
+test("reset clears every field and the generated credentials", async ({ page }) => {
+  await page.goto("/");
+  await fillCommonFields(page);
+  await downloadProfile(page);
+  await expect(page.getByText("auto-generated credentials")).toBeVisible();
 
-	await page.getByRole('button', { name: 'Delete entries and start from scratch' }).click();
+  await page.getByRole("button", { name: "Delete entries and start from scratch" }).click();
 
-	await expectFormEmpty(page);
-	await expect(page.getByText('auto-generated credentials')).toBeHidden();
+  await expectFormEmpty(page);
+  await expect(page.getByText("auto-generated credentials")).toBeHidden();
 });
 
-test('reset also clears fields pre-filled from a share link', async ({ page }) => {
-	await page.goto(
-		'/?auth=mutual-rsa&name=Example%20Company%20VPN&server=vpn.example.com&cacommonname=ca.example.com&author=Example%20Company&prefix=example.com.config.vpn.ipsec'
-	);
-	await expect(page.getByLabel('Server host')).toHaveValue('vpn.example.com');
+test("reset also clears fields pre-filled from a share link", async ({ page }) => {
+  await page.goto(
+    "/?auth=mutual-rsa&name=Example%20Company%20VPN&server=vpn.example.com&cacommonname=ca.example.com&author=Example%20Company&prefix=example.com.config.vpn.ipsec"
+  );
+  await expect(page.getByLabel("Server host")).toHaveValue("vpn.example.com");
 
-	await page.getByRole('button', { name: 'Delete entries and start from scratch' }).click();
+  await page.getByRole("button", { name: "Delete entries and start from scratch" }).click();
 
-	await expectFormEmpty(page);
+  await expectFormEmpty(page);
 });

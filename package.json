@@ -1,50 +1,50 @@
 {
-	"name": "vorchard",
-	"private": true,
-	"type": "module",
-	"engines": {
-		"node": "26.x"
-	},
-	"packageManager": "pnpm@12.29.0",
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"package": "svelte-kit package",
-		"preview": "vite preview",
-		"test": "vitest run && playwright test",
-		"test:unit": "vitest run",
-		"test:e2e": "playwright test",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "oxlint --deny-warnings",
-		"prepare": "lefthook install",
-		"fmt": "oxfmt",
-		"fmt:check": "oxfmt --check",
-		"lint:fix": "oxlint --fix",
-		"verify": "pnpm run check && pnpm run lint && pnpm run fmt:check && pnpm run test:unit"
-	},
-	"devDependencies": {
-		"@oxlint/plugins": "1.97.0",
-		"@playwright/test": "^1.40.1",
-		"@sveltejs/adapter-auto": "^10.0.0",
-		"@sveltejs/kit": "^3.5.2",
-		"@sveltejs/vite-plugin-svelte": "^7.3.3",
-		"@tailwindcss/forms": "0.5.11",
-		"@tailwindcss/vite": "4.3.5",
-		"@types/node": "^24.19.5",
-		"lefthook": "^2.3.2",
-		"oxfmt": "^0.82.0",
-		"oxlint": "^1.97.0",
-		"oxlint-tsgolint": "^7.0.2009",
-		"svelte": "^5.61.0",
-		"svelte-check": "^4.8.0",
-		"tailwindcss": "4.3.5",
-		"tslib": "^2.6.2",
-		"typescript": "^6.0.3",
-		"vite": "^8.4.2",
-		"vitest": "^5.1.2"
-	},
-	"imports": {
-		"#lib/*": "./src/lib/*"
-	}
+  "name": "vorchard",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "build": "vite build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
+    "dev": "vite dev",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "package": "svelte-kit package",
+    "prepare": "lefthook install",
+    "preview": "vite preview",
+    "test": "vitest run && playwright test",
+    "test:e2e": "playwright test",
+    "test:unit": "vitest run",
+    "verify": "pnpm run check && pnpm run lint && pnpm run fmt:check && pnpm run test:unit"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.97.0",
+    "@playwright/test": "^1.40.1",
+    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/forms": "0.5.11",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^24.19.5",
+    "lefthook": "^2.3.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "tailwindcss": "4.3.5",
+    "tslib": "^2.6.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "packageManager": "pnpm@12.29.0"
 }

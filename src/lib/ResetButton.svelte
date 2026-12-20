@@ -1,14 +1,14 @@
 <script lang="ts">
   let {
     title = "Delete entries and start from scratch",
-    onresetform,
+    onresetform
   }: { title?: string; onresetform: () => void } = $props();
 </script>
 
 <button
   onclick={onresetform}
   type="button"
-  class="inline-flex justify-center py-2 px-4 border shadow-xs text-sm font-medium rounded-md text-stone-700 bg-white  hover:bg-orange-50 border-stone-300 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+  class="inline-flex justify-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-xs hover:bg-orange-50 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
   aria-label={title}
   {title}
 >
@@ -18,7 +18,7 @@
     viewBox="0 0 24 24"
     stroke-width="1.5"
     stroke="currentColor"
-    class="w-5 h-5"
+    class="h-5 w-5"
   >
     <path
       stroke-linecap="round"

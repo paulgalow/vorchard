@@ -5,7 +5,7 @@
     name,
     mimeType,
     description,
-    file = $bindable(),
+    file = $bindable()
   }: {
     title: string;
     name: string;
@@ -69,7 +69,7 @@
     ondragleave={handleDragLeave}
     ondrop={handleDrop}
     class="mt-1 flex justify-center {highlight &&
-      `border-orange-600 bg-orange-50`} px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
+      `border-orange-600 bg-orange-50`} rounded-md border-2 border-dashed border-gray-300 px-6 pt-5 pb-6"
   >
     {#if received}
       <div>
@@ -79,7 +79,7 @@
           viewBox="0 0 24 24"
           stroke-width="1.5"
           stroke="currentColor"
-          class="mx-auto h-9 w-9 mb-2 text-green-700"
+          class="mx-auto mb-2 h-9 w-9 text-green-700"
         >
           <path
             stroke-linecap="round"
@@ -93,7 +93,7 @@
       <div class="space-y-1 text-center">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          class="mx-auto h-9 w-9 mb-2 text-gray-400"
+          class="mx-auto mb-2 h-9 w-9 text-gray-400"
           fill="none"
           viewBox="0 0 24 24"
           stroke-width="1.5"
@@ -110,17 +110,10 @@
         <div class="flex text-sm text-gray-600">
           <label
             for={name}
-            class="relative cursor-pointer rounded-md font-medium text-orange-600 hover:text-orange-500 focus-within:outline-hidden focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-orange-500"
+            class="relative cursor-pointer rounded-md font-medium text-orange-600 focus-within:ring-2 focus-within:ring-orange-500 focus-within:ring-offset-2 focus-within:outline-hidden hover:text-orange-500"
           >
             <span>Upload a file</span>
-            <input
-              id={name}
-              {name}
-              type="file"
-              accept={mimeType}
-              class="sr-only"
-              {required}
-            />
+            <input id={name} {name} type="file" accept={mimeType} class="sr-only" {required} />
           </label>
           <p class="pl-1">or drag and drop</p>
         </div>

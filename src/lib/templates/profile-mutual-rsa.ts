@@ -148,6 +148,6 @@ const renderTemplate = (username: string, certBundlePassword: string, userCertif
   </dict>
 </plist>
 `.trimStart();
-}
+};
 
 export { renderTemplate };

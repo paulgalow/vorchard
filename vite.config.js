@@ -1,6 +1,6 @@
 import adapter from "@sveltejs/adapter-auto";
-import tailwindcss from "@tailwindcss/vite";
 import { sveltekit } from "@sveltejs/kit/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -22,13 +22,13 @@ export default defineConfig({
           "frame-ancestors": ["none"],
           "media-src": ["none"],
           "object-src": ["none"],
-          "worker-src": ["none"],
+          "worker-src": ["none"]
           // "require-trusted-types-for": ["'script'"], // Currently does not work when deployed to Vercel
-        },
-      },
-    }),
+        }
+      }
+    })
   ],
   test: {
-    include: ["src/**/*.test.ts"],
-  },
+    include: ["src/**/*.test.ts"]
+  }
 });

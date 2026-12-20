@@ -101,6 +101,6 @@ const renderTemplate = (username: string, authName: string, authPassword: string
   </dict>
 </plist>
 `.trimStart();
-}
+};
 
 export { renderTemplate };
