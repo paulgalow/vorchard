@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>PayloadContent</key>
+    <array>
+      <dict>
+        <key>VPNType</key>
+        <string>IKEv2</string>
+        <key>UserDefinedName</key>
+        <string>Example Company VPN</string>
+        <key>IKEv2</key>
+        <dict>
+          <key>AuthName</key>
+          <string>jane.doe.<SUFFIX></string>
+          <key>AuthPassword</key>
+          <string><PASSWORD></string>
+          <key>AuthenticationMethod</key>
+          <string>Certificate</string>
+          <key>ChildSecurityAssociationParameters</key>
+          <dict>
+            <key>DiffieHellmanGroup</key>
+            <integer>31</integer>
+            <key>EncryptionAlgorithm</key>
+            <string>AES-256-GCM</string>
+            <key>IntegrityAlgorithm</key>
+            <string>SHA2-512</string>
+            <key>LifeTimeInMinutes</key>
+            <integer>480</integer>
+          </dict>
+          <key>EnablePFS</key>
+          <integer>1</integer>
+          <key>EnableCertificateRevocationCheck</key>
+          <integer>1</integer>
+          <key>ExtendedAuthEnabled</key>
+          <integer>1</integer>
+          <key>EnforceRoutes</key>
+          <integer>0</integer>
+          <!-- IncludeAllNetworks: Disable to retain access to local subnets (router, etc.) -->
+          <key>IncludeAllNetworks</key>
+          <integer>0</integer>
+          <key>DisconnectOnIdle</key>
+          <integer>0</integer>
+          <key>IKESecurityAssociationParameters</key>
+          <dict>
+            <key>DiffieHellmanGroup</key>
+            <integer>31</integer>
+            <key>EncryptionAlgorithm</key>
+            <string>AES-256-GCM</string>
+            <key>IntegrityAlgorithm</key>
+            <string>SHA2-512</string>
+            <key>LifeTimeInMinutes</key>
+            <integer>60</integer>
+          </dict>
+          <key>RemoteAddress</key>
+          <string>vpn.example.com</string>
+          <key>RemoteIdentifier</key>
+          <string>vpn.example.com</string>
+          <key>LocalIdentifier</key>
+          <string>jane.doe</string>
+          <key>UseConfigurationAttributeInternalIPSubnet</key>
+          <integer>0</integer>
+        </dict>
+        <key>PayloadDescription</key>
+        <string>Configures VPN settings</string>
+        <key>PayloadDisplayName</key>
+        <string>VPN</string>
+        <key>PayloadIdentifier</key>
+        <string>com.apple.vpn.managed.<UUID></string>
+        <key>PayloadType</key>
+        <string>com.apple.vpn.managed</string>
+        <key>PayloadUUID</key>
+        <string><UUID></string>
+        <key>PayloadVersion</key>
+        <integer>1</integer>
+      </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>VPN access for jane.doe</string>
+    <key>PayloadDisplayName</key>
+    <string>VPN IPsec</string>
+    <key>PayloadIdentifier</key>
+    <string>example.com.config.vpn.ipsec.jane.doe.<UUID></string>
+    <key>PayloadOrganization</key>
+    <string>Example Company</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false />
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string><UUID></string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+  </dict>
+</plist>

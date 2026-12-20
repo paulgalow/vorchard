@@ -2,3 +2,4 @@ minimumReleaseAge: 10080
 allowBuilds:
   esbuild: true
   svelte-preprocess: false
+  "@sveltejs/kit": false
