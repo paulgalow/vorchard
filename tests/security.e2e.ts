@@ -59,3 +59,11 @@ test("deploys no function", async () => {
   expect(output).toContain("static");
   expect(output).not.toContain("functions");
 });
+
+test("routes no request to a function", async () => {
+  const config: { routes: { dest?: string }[] } = JSON.parse(
+    await readFile(".vercel/output/config.json", "utf8")
+  );
+
+  expect(config.routes.filter((route) => route.dest)).toEqual([]);
+});
