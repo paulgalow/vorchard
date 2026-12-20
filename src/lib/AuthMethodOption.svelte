@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { AuthMethod } from "#lib/types.ts";
+
   let {
     AUTH_METHODS,
     selectedAuthMethod = $bindable()

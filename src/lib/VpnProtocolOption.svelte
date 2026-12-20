@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { VpnProtocol } from "#lib/types.ts";
+
   let {
     VPN_PROTOCOLS,
     selectedVpnProtocol = $bindable()

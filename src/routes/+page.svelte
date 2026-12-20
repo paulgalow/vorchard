@@ -16,10 +16,11 @@
   import ServerHost from "#lib/ServerHostInput.svelte";
   import { renderTemplate as renderTemplateEap } from "#lib/templates/profile-eap-mschapv2.ts";
   import { renderTemplate as renderTemplateMutualRsa } from "#lib/templates/profile-mutual-rsa.ts";
+  import type { AuthMethod, VpnProtocol } from "#lib/types.ts";
   import UploadFile from "#lib/UploadFileInput.svelte";
   import Username from "#lib/UsernameInput.svelte";
   import { downloadFile, readFile } from "#lib/utils/files.ts";
-  import { createAuthName, createPassword } from "#lib/utils/strings.ts";
+  import { createEapIdentity, createEapPassword } from "#lib/utils/strings.ts";
   import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
 
   const SITE_NAME = "Vorchard";
@@ -36,8 +37,8 @@
   ];
 
   let formEl: HTMLFormElement | undefined = $state();
-  let authName = $state("");
-  let password = $state("");
+  let eapIdentity = $state("");
+  let eapPassword = $state("");
   let certBundle: FormDataEntryValue | null = $state(null);
   let caCert: FormDataEntryValue | null = $state(null);
 
@@ -64,8 +65,8 @@
   async function resetForm() {
     formEl?.reset();
     await tick();
-    authName = "";
-    password = "";
+    eapIdentity = "";
+    eapPassword = "";
     selectedVpnProtocol = "ikev2";
     selectedAuthMethod = "eap-mschapv2";
     connectionName = "";
@@ -120,13 +121,13 @@
   function submitEap(fields: string[]) {
     const [username, server, connectionName, author, idPrefix] = fields;
 
-    authName = createAuthName(username);
-    password = createPassword({});
+    eapIdentity = createEapIdentity(username);
+    eapPassword = createEapPassword({});
 
     const configProfile = renderTemplateEap(
       username,
-      authName,
-      password,
+      eapIdentity,
+      eapPassword,
       server,
       connectionName,
       author,
@@ -242,9 +243,9 @@
           <ProfileAuthor bind:author />
           <ProfileIdPrefix bind:idPrefix />
 
-          {#if authName && password}
+          {#if eapIdentity && eapPassword}
             <hr />
-            <GeneratedCredentials {authName} {password} />
+            <GeneratedCredentials {eapIdentity} {eapPassword} />
           {/if}
         </div>
 

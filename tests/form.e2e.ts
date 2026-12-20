@@ -74,3 +74,16 @@ test("reset also clears fields pre-filled from a share link", async ({ page }) =
 
   await expectFormEmpty(page);
 });
+
+test("generated credentials are labelled EAP identity and EAP password", async ({ page }) => {
+  await page.goto("/");
+  await fillCommonFields(page);
+  await downloadProfile(page);
+
+  await expect(page.getByText("EAP identity", { exact: true })).toBeVisible();
+  await expect(page.getByText("EAP password", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy EAP identity to clipboard" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy EAP password to clipboard" })).toBeVisible();
+  await expect(page.getByText("Identifier", { exact: true })).toBeHidden();
+  await expect(page.getByText("Pre-Shared Key")).toBeHidden();
+});

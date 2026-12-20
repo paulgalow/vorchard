@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { authName, password }: { authName: string; password: string } = $props();
+  let { eapIdentity, eapPassword }: { eapIdentity: string; eapPassword: string } = $props();
 </script>
 
 <div class="col-span-6 sm:col-span-6 lg:col-span-2">
@@ -9,11 +9,11 @@
 </div>
 <div class="space-y-2">
   <div class="flex items-center">
-    <p class="mr-auto text-sm font-medium text-gray-700">Identifier</p>
+    <p class="mr-auto text-sm font-medium text-gray-700">EAP identity</p>
     <button
-      onclick={() => navigator.clipboard.writeText(authName)}
+      onclick={() => navigator.clipboard.writeText(eapIdentity)}
       type="button"
-      title="Copy identifier to clipboard"
+      title="Copy EAP identity to clipboard"
       class="focus:rounded-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
@@ -32,17 +32,17 @@
     </button>
   </div>
   <p class="max-w-xs font-mono text-sm leading-normal break-words text-orange-700 sm:max-w-lg">
-    {authName}
+    {eapIdentity}
   </p>
 </div>
 
 <div class="space-y-2">
   <div class="flex items-center">
-    <p class="mr-auto text-sm font-medium text-gray-700">Pre-Shared Key</p>
+    <p class="mr-auto text-sm font-medium text-gray-700">EAP password</p>
     <button
-      onclick={() => navigator.clipboard.writeText(password)}
+      onclick={() => navigator.clipboard.writeText(eapPassword)}
       type="button"
-      title="Copy pre-shared key to clipboard"
+      title="Copy EAP password to clipboard"
       class="focus:rounded-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
@@ -62,7 +62,7 @@
   </div>
 
   <p class="max-w-xs font-mono text-sm leading-normal break-words text-orange-700 sm:max-w-lg">
-    {password}
+    {eapPassword}
   </p>
 </div>
 

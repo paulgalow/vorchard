@@ -1,4 +1,4 @@
-interface PasswordOptions {
+interface EapPasswordOptions {
   length?: number;
   withUppercase?: boolean;
   withLowercase?: boolean;
@@ -19,20 +19,20 @@ function createRandomIndex(max = 24) {
   }
 }
 
-function createAuthName(username: string, length = 25) {
-  return `${username}.${createPassword({
+function createEapIdentity(username: string, length = 25) {
+  return `${username}.${createEapPassword({
     length,
     withUnderscore: false
   })}`;
 }
 
-function createPassword({
+function createEapPassword({
   length = 50,
   withUppercase = true,
   withLowercase = true,
   withDigit = true,
   withUnderscore = true
-}: PasswordOptions) {
+}: EapPasswordOptions) {
   // A class is satisfied when it occurs more than `minCount` times
   // See: https://wiki.pbi.online/passwortrichtlinie/
   const classes = [
@@ -68,4 +68,4 @@ function createPassword({
   }
 }
 
-export { createUuid, createAuthName, createPassword };
+export { createUuid, createEapIdentity, createEapPassword };

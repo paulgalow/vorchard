@@ -36,10 +36,6 @@
       "rules": { "eslint/max-params": "off" }
     },
     {
-      "files": ["src/app.d.ts"],
-      "rules": { "anti-slop/require-readable-spacing": "off" }
-    },
-    {
       "files": ["**/tests/**", "**/*.test.ts", "**/*.e2e.ts"],
       "rules": { "eslint/max-nested-callbacks": "off" }
     }
