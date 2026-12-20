@@ -1,6 +1,5 @@
 <script lang="ts">
-  export let authName: string;
-  export let password: string;
+  let { authName, password }: { authName: string; password: string } = $props();
 </script>
 
 <div class="col-span-6 sm:col-span-6 lg:col-span-2">
@@ -12,7 +11,7 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 mr-auto">Identifier</p>
     <button
-      on:click={() => navigator.clipboard.writeText(authName)}
+      onclick={() => navigator.clipboard.writeText(authName)}
       type="button"
       title="Copy identifier to clipboard"
       class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"
@@ -43,7 +42,7 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 mr-auto">Pre-Shared Key</p>
     <button
-      on:click={() => navigator.clipboard.writeText(password)}
+      onclick={() => navigator.clipboard.writeText(password)}
       type="button"
       title="Copy pre-shared key to clipboard"
       class="focus:ring-orange-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:rounded-sm"

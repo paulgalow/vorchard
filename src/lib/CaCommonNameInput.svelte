@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let caCommonName: string;
+  let { caCommonName = $bindable() }: { caCommonName: string } = $props();
 </script>
 
 <div>

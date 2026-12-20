@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let connectionName: string;
+  let { connectionName = $bindable() }: { connectionName: string } = $props();
 </script>
 
 <div>

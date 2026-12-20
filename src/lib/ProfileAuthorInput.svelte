@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let author: string;
+  let { author = $bindable() }: { author: string } = $props();
 </script>
 
 <div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let server: string;
+  let { server = $bindable() }: { server: string } = $props();
 </script>
 
 <div>

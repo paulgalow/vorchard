@@ -1,25 +1,26 @@
 <script lang="ts">
-  import { page } from "$app/stores";
-  import { downloadFile, readFile } from "$lib/utils/files";
-  import { createAuthName, createPassword } from "$lib/utils/strings";
-  import FormHeader from "$lib/FormHeader.svelte";
-  import Username from "$lib/UsernameInput.svelte";
-  import VpnProtocolOption from "$lib/VpnProtocolOption.svelte";
-  import AuthMethodOption from "$lib/AuthMethodOption.svelte";
-  import ConnectionName from "$lib/ConnectionNameInput.svelte";
-  import ServerHost from "$lib/ServerHostInput.svelte";
-  import CaCommonName from "$lib/CaCommonNameInput.svelte";
-  import CertBundlePassword from "$lib/CertBundlePasswordInput.svelte";
-  import ProfileAuthor from "$lib/ProfileAuthorInput.svelte";
-  import ProfileIdPrefix from "$lib/ProfileIdPrefixInput.svelte";
-  import UploadFile from "$lib/UploadFileInput.svelte";
-  import ResetButton from "$lib/ResetButton.svelte";
-  import CopyUrlButton from "$lib/CopyUrlButton.svelte";
-  import DownloadButton from "$lib/DownloadButton.svelte";
-  import GeneratedCredentials from "$lib/GeneratedCredentials.svelte";
-  import Footer from "$lib/Footer.svelte";
-  import { renderTemplate as renderTemplateEap } from "$lib/templates/profile-eap-mschapv2";
-  import { renderTemplate as renderTemplateMutualRsa } from "$lib/templates/profile-mutual-rsa";
+  import { tick } from "svelte";
+  import { page } from "$app/state";
+  import { downloadFile, readFile } from "#lib/utils/files.ts";
+  import { createAuthName, createPassword } from "#lib/utils/strings.ts";
+  import FormHeader from "#lib/FormHeader.svelte";
+  import Username from "#lib/UsernameInput.svelte";
+  import VpnProtocolOption from "#lib/VpnProtocolOption.svelte";
+  import AuthMethodOption from "#lib/AuthMethodOption.svelte";
+  import ConnectionName from "#lib/ConnectionNameInput.svelte";
+  import ServerHost from "#lib/ServerHostInput.svelte";
+  import CaCommonName from "#lib/CaCommonNameInput.svelte";
+  import CertBundlePassword from "#lib/CertBundlePasswordInput.svelte";
+  import ProfileAuthor from "#lib/ProfileAuthorInput.svelte";
+  import ProfileIdPrefix from "#lib/ProfileIdPrefixInput.svelte";
+  import UploadFile from "#lib/UploadFileInput.svelte";
+  import ResetButton from "#lib/ResetButton.svelte";
+  import CopyUrlButton from "#lib/CopyUrlButton.svelte";
+  import DownloadButton from "#lib/DownloadButton.svelte";
+  import GeneratedCredentials from "#lib/GeneratedCredentials.svelte";
+  import Footer from "#lib/Footer.svelte";
+  import { renderTemplate as renderTemplateEap } from "#lib/templates/profile-eap-mschapv2.ts";
+  import { renderTemplate as renderTemplateMutualRsa } from "#lib/templates/profile-mutual-rsa.ts";
 
   const SITE_NAME = "Vorchard";
   const SITE_DESCRIPTION =
@@ -35,24 +36,25 @@
     { name: "Mutual RSA", id: "mutual-rsa", status: "supported" },
   ];
 
-  let formEl: HTMLFormElement;
-  let authName: string;
-  let password: string;
-  let certBundle: FormDataEntryValue | null;
-  let caCert: FormDataEntryValue | null;
+  let formEl: HTMLFormElement | undefined = $state();
+  let authName = $state("");
+  let password = $state("");
+  let certBundle: FormDataEntryValue | null = $state(null);
+  let caCert: FormDataEntryValue | null = $state(null);
 
   // Initialize form state from query params if present
-  const appParams = $page.url.searchParams;
-  let selectedVpnProtocol = appParams.get("proto") ?? "ikev2";
-  let selectedAuthMethod = appParams.get("auth") ?? "eap-mschapv2";
-  let connectionName = appParams.get("name") ?? "";
-  let server = appParams.get("server") ?? "";
-  let caCommonName = appParams.get("cacommonname") ?? "";
-  let author = appParams.get("author") ?? "";
-  let idPrefix = appParams.get("prefix") ?? "";
+  const appParams = page.url.searchParams;
+  let selectedVpnProtocol = $state(appParams.get("proto") ?? "ikev2");
+  let selectedAuthMethod = $state(appParams.get("auth") ?? "eap-mschapv2");
+  let connectionName = $state(appParams.get("name") ?? "");
+  let server = $state(appParams.get("server") ?? "");
+  let caCommonName = $state(appParams.get("cacommonname") ?? "");
+  let author = $state(appParams.get("author") ?? "");
+  let idPrefix = $state(appParams.get("prefix") ?? "");
 
-  function resetForm() {
-    formEl.reset();
+  async function resetForm() {
+    formEl?.reset();
+    await tick();
     authName = "";
     password = "";
     selectedVpnProtocol = "ikev2";
@@ -83,8 +85,8 @@
     );
     const params = new URLSearchParams(filteredObject);
 
-    const siteOrigin = $page.url.origin;
-    const pathname = $page.url.pathname;
+    const siteOrigin = page.url.origin;
+    const pathname = page.url.pathname;
     // URLSearchParams encodes blank spaces with "+", instead of "%20"
     const paramsString = params.toString().replaceAll("+", "%20");
     const urlToShare = `${siteOrigin}${pathname}?${paramsString}`;
@@ -169,7 +171,14 @@
 
 <main class="flex justify-center">
   <div class="max-w-xl pt-8">
-    <form on:submit|preventDefault={onSubmit} bind:this={formEl} method="post">
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        onSubmit(e);
+      }}
+      bind:this={formEl}
+      method="post"
+    >
       <div class="shadow-md rounded-md overflow-hidden">
         <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
           <FormHeader {SITE_NAME} {SITE_DESCRIPTION} />
@@ -217,9 +226,9 @@
           class="flex items-center justify-center space-x-4 px-4 py-4 bg-orange-50 text-right sm:px-6"
         >
           <div class="mr-auto">
-            <ResetButton on:resetform={resetForm} />
+            <ResetButton onresetform={resetForm} />
           </div>
-          <CopyUrlButton on:copyurl={copyUrl} />
+          <CopyUrlButton oncopyurl={copyUrl} />
           <DownloadButton />
         </div>
       </div>

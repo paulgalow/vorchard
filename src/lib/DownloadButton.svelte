@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let title = "Download profile";
+  let { title = "Download profile" }: { title?: string } = $props();
 </script>
 
 <button

@@ -1,7 +1,10 @@
 <script lang="ts">
-  export let SITE_NAME: string;
-  export let SITE_DESCRIPTION: string;
-  import Logo from "$lib/Logo.svelte";
+  import Logo from "#lib/Logo.svelte";
+
+  let {
+    SITE_NAME,
+    SITE_DESCRIPTION,
+  }: { SITE_NAME: string; SITE_DESCRIPTION: string } = $props();
 </script>
 
 <div>
