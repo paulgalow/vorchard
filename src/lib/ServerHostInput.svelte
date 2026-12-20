@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { server = $bindable() }: { server: string } = $props();
+  let { serverHost = $bindable() }: { serverHost: string } = $props();
 </script>
 
 <div>
@@ -12,7 +12,7 @@
     maxlength="50"
     pattern="^([a-z0-9\-._~%]+|\[[a-f0-9:.]+\])$"
     inputmode="text"
-    bind:value={server}
+    bind:value={serverHost}
     data-lpignore="true"
     placeholder="vpn.example.com"
     required

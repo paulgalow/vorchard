@@ -1,13 +1,10 @@
+import type { ProfileFields } from "../types";
 import { createUuid } from "../utils/strings";
 
 const renderTemplate = (
-  username: string,
+  { username, serverHost, connectionName, profileAuthor, profileIdPrefix }: ProfileFields,
   eapIdentity: string,
-  eapPassword: string,
-  server: string,
-  connectionName: string,
-  author: string,
-  id: string
+  eapPassword: string
 ) => {
   const ikeV2PayloadUuid = createUuid();
 
@@ -67,9 +64,9 @@ const renderTemplate = (
             <integer>60</integer>
           </dict>
           <key>RemoteAddress</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>RemoteIdentifier</key>
-          <string>${server}</string>
+          <string>${serverHost}</string>
           <key>LocalIdentifier</key>
           <string>${username}</string>
           <key>UseConfigurationAttributeInternalIPSubnet</key>
@@ -94,9 +91,9 @@ const renderTemplate = (
     <key>PayloadDisplayName</key>
     <string>VPN IPsec</string>
     <key>PayloadIdentifier</key>
-    <string>${id}.${username}.${createUuid()}</string>
+    <string>${profileIdPrefix}.${username}.${createUuid()}</string>
     <key>PayloadOrganization</key>
-    <string>${author}</string>
+    <string>${profileAuthor}</string>
     <key>PayloadRemovalDisallowed</key>
     <false />
     <key>PayloadType</key>

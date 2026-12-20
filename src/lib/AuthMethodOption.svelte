@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { AuthMethod } from "#lib/types.ts";
+  import type { AuthMethod, AuthMethodId } from "#lib/types.ts";
 
   let {
     AUTH_METHODS,
     selectedAuthMethod = $bindable()
-  }: { AUTH_METHODS: AuthMethod[]; selectedAuthMethod: string } = $props();
+  }: { AUTH_METHODS: AuthMethod[]; selectedAuthMethod: AuthMethodId } = $props();
 </script>
 
 <div class="w-1/2">

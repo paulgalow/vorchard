@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { author = $bindable() }: { author: string } = $props();
+  let { profileAuthor = $bindable() }: { profileAuthor: string } = $props();
 </script>
 
 <div>
@@ -12,7 +12,7 @@
     maxlength="100"
     pattern={`^[\\p{L}\\d\\-.?_!\\s]*$`}
     inputmode="text"
-    bind:value={author}
+    bind:value={profileAuthor}
     placeholder="Example Company"
     data-lpignore="true"
     required

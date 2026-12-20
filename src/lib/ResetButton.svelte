@@ -1,13 +1,9 @@
 <script lang="ts">
-  let {
-    title = "Delete entries and start from scratch",
-    onresetform
-  }: { title?: string; onresetform: () => void } = $props();
+  let { title = "Delete entries and start from scratch" }: { title?: string } = $props();
 </script>
 
 <button
-  onclick={onresetform}
-  type="button"
+  type="reset"
   class="inline-flex justify-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-xs hover:bg-orange-50 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
   aria-label={title}
   {title}

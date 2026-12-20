@@ -1,9 +1,10 @@
 <script lang="ts">
-  let { title = "Copy URL", oncopyurl }: { title?: string; oncopyurl: () => void } = $props();
+  let { title = "Copy URL", oncopysharelink }: { title?: string; oncopysharelink: () => void } =
+    $props();
 </script>
 
 <button
-  onclick={oncopyurl}
+  onclick={oncopysharelink}
   type="button"
   class="inline-flex justify-center rounded-md border border-transparent bg-orange-500 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-orange-600 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-hidden"
   {title}

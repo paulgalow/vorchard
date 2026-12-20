@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { idPrefix = $bindable() }: { idPrefix: string } = $props();
+  let { profileIdPrefix = $bindable() }: { profileIdPrefix: string } = $props();
 </script>
 
 <div>
@@ -12,7 +12,7 @@
     maxlength="50"
     pattern="^([a-z0-9\-._~%]+|\[[a-f0-9:.]+\])$"
     inputmode="text"
-    bind:value={idPrefix}
+    bind:value={profileIdPrefix}
     placeholder="example.com.config.vpn.ipsec"
     data-lpignore="true"
     required

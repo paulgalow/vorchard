@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { VpnProtocol } from "#lib/types.ts";
+  import type { VpnProtocol, VpnProtocolId } from "#lib/types.ts";
 
   let {
     VPN_PROTOCOLS,
     selectedVpnProtocol = $bindable()
-  }: { VPN_PROTOCOLS: VpnProtocol[]; selectedVpnProtocol: string } = $props();
+  }: { VPN_PROTOCOLS: VpnProtocol[]; selectedVpnProtocol: VpnProtocolId } = $props();
 </script>
 
 <div class="w-1/2">
