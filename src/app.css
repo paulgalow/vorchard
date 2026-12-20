@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
+@custom-variant hover (&:hover);
 
 @theme {
   --color-orange-50: #fff7ed;
