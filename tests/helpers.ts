@@ -50,6 +50,51 @@ export async function expectFormEmpty(page: Page) {
   await expect(page.getByLabel("Authentication method")).toHaveValue("eap-mschapv2");
 }
 
+export async function fillMutualRsaFields(page: Page) {
+  await page.getByLabel("Authentication method").selectOption("mutual-rsa");
+  await fillCommonFields(page);
+  await page.getByLabel("Server certificate authority common name").fill("ca.example.com");
+  await page.getByLabel("Certificate bundle password").fill("fixture-password");
+}
+
+export function certificateBundle(content: string) {
+  return { name: `${content}.p12`, mimeType: "application/x-pkcs12", buffer: Buffer.from(content) };
+}
+
+export function caCertificate(content: string) {
+  return {
+    name: `${content}.crt`,
+    mimeType: "application/x-x509-ca-cert",
+    buffer: Buffer.from(content)
+  };
+}
+
+export function base64(content: string) {
+  return Buffer.from(content).toString("base64");
+}
+
+export async function fixtureFirstLineBase64(name: string) {
+  return (await readFile(join(fixtures, name))).toString("base64").slice(0, 70);
+}
+
+export async function dropFile(
+  page: Page,
+  label: string,
+  file: { name: string; mimeType: string; buffer: Buffer }
+) {
+  const dataTransfer = await page.evaluateHandle(
+    ({ name, mimeType, content }) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([content], name, { type: mimeType }));
+
+      return transfer;
+    },
+    { name: file.name, mimeType: file.mimeType, content: file.buffer.toString() }
+  );
+
+  await page.getByLabel(label).dispatchEvent("drop", { dataTransfer });
+}
+
 export async function uploadCertificates(page: Page) {
   await page.getByLabel("User certificate").setInputFiles(join(fixtures, "user.p12"));
   await page
@@ -62,7 +107,8 @@ export async function expectMutualRsaFieldsEmpty(page: Page) {
   await expect(page.getByLabel("Certificate bundle password")).toHaveValue("");
   await expect(page.getByLabel("User certificate")).toHaveValue("");
   await expect(page.getByLabel("Certificate authority root certificate")).toHaveValue("");
-  await expect(page.getByText("File received")).toBeHidden();
+  await expect(page.getByText("user.p12")).toBeHidden();
+  await expect(page.getByText("ca.crt")).toBeHidden();
 }
 
 export async function gotoHydrated(page: Page, url: string) {

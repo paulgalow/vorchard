@@ -48,8 +48,8 @@
 
   let eapIdentity = $state("");
   let eapPassword = $state("");
-  let certificateBundle: FormDataEntryValue | null = $state(null);
-  let caCertificate: FormDataEntryValue | null = $state(null);
+  let certificateBundle = $state<File | null>(null);
+  let caCertificate = $state<File | null>(null);
 
   let selectedVpnProtocol = $state<VpnProtocolId>(VPN_PROTOCOL_DEFAULT);
   let selectedAuthMethod = $state<AuthMethodId>(AUTH_METHOD_DEFAULT);
@@ -160,24 +160,19 @@
   async function submitMutualRsa(formData: FormData, profile: ProfileFields) {
     const mutualRsa = readMutualRsaFields(formData);
 
-    if (!mutualRsa) return;
+    if (!mutualRsa || !certificateBundle || !caCertificate) return;
 
-    certificateBundle = certificateBundle ?? formData.get("certbundle");
-    caCertificate = caCertificate ?? formData.get("cacert");
+    const certificateBundleB64 = await readFileAsBase64(certificateBundle);
+    const caCertificateB64 = await readFileAsBase64(caCertificate);
 
-    if (certificateBundle instanceof File && caCertificate instanceof File) {
-      const certificateBundleB64 = await readFileAsBase64(certificateBundle);
-      const caCertificateB64 = await readFileAsBase64(caCertificate);
+    const configProfile = renderTemplateMutualRsa(
+      profile,
+      mutualRsa,
+      certificateBundleB64,
+      caCertificateB64
+    );
 
-      const configProfile = renderTemplateMutualRsa(
-        profile,
-        mutualRsa,
-        certificateBundleB64,
-        caCertificateB64
-      );
-
-      downloadFile(configProfile, profile.username);
-    }
+    downloadFile(configProfile, profile.username);
   }
 
   async function onSubmit(formData: FormData) {
